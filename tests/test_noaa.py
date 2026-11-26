@@ -1,0 +1,35 @@
+"""Tests for the NOAA RONI loader (cocoa_risk/sources/noaa.py), step 5. Run without internet."""
+from cocoa_risk import db
+from cocoa_risk.sources import noaa
+
+# Shape of the real file (checked on 24.11.2026).
+SAMPLE = """ SEAS   YR   ANOM
+  DJF 1950  -1.53
+  JFM 1950  -1.34
+  NDJ 1950  -0.80
+  JAS 2026   1.69
+  ASO 2026   1.97
+"""
+
+
+def test_parse_maps_seasons_to_their_middle_month():
+    df = noaa.parse(SAMPLE)
+    assert df["month"].tolist() == ["1950-01-01", "1950-02-01", "1950-12-01",
+                                    "2026-08-01", "2026-09-01"]
+    assert df["roni"].iloc[-1] == 1.97
+
+
+def test_missing_value_marker_is_dropped():
+    df = noaa.parse(SAMPLE + "  SON 2026 -99.90\n")
+    assert "2026-10-01" not in df["month"].tolist()
+
+
+def test_phase_thresholds():
+    assert noaa.phase(1.97) == "El Niño"
+    assert noaa.phase(0.2) == "Neutral"
+    assert noaa.phase(-0.5) == "La Niña"
+
+
+def test_enso_replaces_table(temp_db):
+    db.replace_all(noaa.parse(SAMPLE), "enso")
+    assert db.max_date("enso") == "2026-09-01"

@@ -1,0 +1,1613 @@
+/*
+ * Styles for the app frame (header, footer) and the Overview page (mockup V37).
+ * Design rules (Mattia, 24.11.2026): white is the main colour, palette colours only
+ * as accents, sharp corners, plain business look.
+ *
+ * Own classes start with "crt-". The "st-key-crt-..." classes are created by
+ * Streamlit from the documented `key` argument of st.container(), so they are
+ * stable and under our control. A few documented data-testid hooks are used for
+ * Streamlit's own toolbar and widgets.
+ * Colours: palette from cocoa_risk/config.py (keep in sync).
+ */
+
+:root {
+    --crt-white: #FFFFFF;
+    --crt-areia: #EDEBE4;
+    --crt-bege: #BAB5A0;
+    --crt-verde: #353524;
+    --crt-vinho: #2E1515;
+}
+
+/* Numbers in tables and key figures line up. */
+.st-key-crt-page {
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Header and footer stay visible on wide screens ----------
+ * "position: sticky" goes on the wrapper of our keyed container, selected via :has().
+ */
+:has(> .st-key-crt-header-wrap) {
+    position: sticky;
+    top: 0;
+    z-index: 999;
+    background: var(--crt-white);
+}
+
+:has(> .st-key-crt-footer-wrap) {
+    position: sticky;
+    bottom: 0;
+    z-index: 999;
+}
+
+/* Header and footer run edge to edge: the page container loses its padding, the
+ * page content gets it back through its own container "crt-page" (see app.py). */
+:has(> * > * > .st-key-crt-header-wrap) {
+    padding: 0;
+    max-width: none;
+}
+
+.st-key-crt-page {
+    padding: 2rem 2.5rem 3.5rem 2.5rem;
+    /* No max-width: the page uses the whole screen width (Mattia, 25.11.2026).
+       Running text keeps a readable line length through max-width in ch. */
+}
+
+/* Streamlit's own top bar is transparent, so it never hides our header. Its
+ * buttons (sidebar arrow, menu) stay usable and are drawn in white on the dark bar. */
+[data-testid="stHeader"] {
+    background: transparent;
+    pointer-events: none;
+}
+[data-testid="stHeader"] button,
+[data-testid="stHeader"] a,
+[data-testid="stToolbar"] {
+    pointer-events: auto;
+}
+[data-testid="stExpandSidebarButton"],
+[data-testid="stExpandSidebarButton"] [data-testid="stIconMaterial"],
+[data-testid="stMainMenu"] button,
+[data-testid="stToolbar"] button {
+    color: var(--crt-white) !important;
+}
+[data-testid="stExpandSidebarButton"]:hover {
+    background: rgba(255, 255, 255, 0.12) !important;
+}
+body:has([data-testid="stSidebar"][data-collapsed="true"]) .crt-header__bar {
+    padding-left: 4rem;
+}
+
+/* ---------- Header ---------- */
+.crt-header__bar {
+    background: var(--crt-vinho);
+    color: var(--crt-white);
+    padding: 0.75rem 4rem 0.75rem 1.5rem; /* room on the right for Streamlit's menu */
+    min-height: 3.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    flex-wrap: wrap;
+}
+
+.crt-header__icon {
+    width: 2rem;
+    height: 2rem;
+    flex: 0 0 2rem;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.crt-header__text {
+    display: flex;
+    align-items: baseline;
+    gap: 4px 1rem;
+    flex-wrap: wrap;
+    min-width: 0;
+}
+
+.crt-header__title {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--crt-white);
+}
+
+.crt-header__subtitle,
+.crt-header__asof {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.3;
+    color: var(--crt-areia);
+}
+
+.crt-header__asof {
+    margin-left: auto;
+}
+
+/* ---------- Footer ---------- */
+.st-key-crt-footer {
+    background: var(--crt-areia);
+    border-top: 1px solid var(--crt-bege);
+    padding: 0.375rem 1.5rem;
+    font-size: 0.85rem;
+    color: var(--crt-verde);
+    flex-wrap: wrap;
+    row-gap: 0;
+}
+.st-key-crt-footer [data-testid="stPageLink"] a {
+    padding: 0.25rem 0;
+}
+.st-key-crt-footer [data-testid="stPageLink"] a *,
+.crt-footer__providers {
+    font-size: 0.85rem;
+    color: var(--crt-verde);
+    margin: 0;
+}
+.st-key-crt-footer [data-testid="stPageLink"] a span {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* ---------- Phones: compact frame, header and footer scroll away ---------- */
+@media (max-width: 700px) {
+    :has(> .st-key-crt-header-wrap),
+    :has(> .st-key-crt-footer-wrap) {
+        position: static;
+    }
+    .st-key-crt-page {
+        padding: 1.25rem 1rem 2rem 1rem;
+    }
+    .crt-header__bar,
+    body:has([data-testid="stSidebar"][data-collapsed="true"]) .crt-header__bar {
+        padding: 0.625rem 3.5rem 0.625rem 3.75rem; /* sidebar arrow left, menu right */
+        min-height: 3.25rem;
+        gap: 0.625rem;
+    }
+    .crt-header__icon {
+        display: none;
+    }
+    .crt-header__subtitle {
+        display: none;
+    }
+    .crt-header__asof {
+        margin-left: 0;
+        flex-basis: 100%;
+        font-size: 0.8rem;
+    }
+    .st-key-crt-footer {
+        padding: 0.375rem 1rem;
+    }
+    .st-key-crt-footer [data-testid="stPageLink"] a *,
+    .crt-footer__providers {
+        font-size: 0.78rem;
+    }
+}
+
+/* ---------- Overview page: shared pieces ---------- */
+.crt-muted {
+    color: var(--crt-verde);
+}
+
+.crt-small {
+    font-size: 0.85rem;
+    color: var(--crt-verde);
+    margin: 0;
+}
+
+.crt-intro {
+    margin: 0;
+    color: var(--crt-verde);
+    max-width: 75ch;
+}
+
+.crt-h2 {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--crt-vinho);
+}
+
+/* Boxes with a thin Bege border and sharp corners. */
+.st-key-crt-price,
+.st-key-crt-timing {
+    border: 1px solid var(--crt-bege);
+    padding: 1.5rem;
+}
+
+/* One rhythm between the sections of the page. */
+.st-key-crt-price,
+.st-key-crt-timing,
+.st-key-crt-ps,
+.st-key-crt-market,
+.st-key-crt-close {
+    margin-top: 1.5rem;
+}
+
+/* ---------- Title area ---------- */
+.crt-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: 3rem;
+    align-items: center;
+    background: linear-gradient(96deg, var(--crt-white) 0%, var(--crt-white) 54%, var(--crt-areia) 54%, var(--crt-areia) 100%);
+    border: 1px solid var(--crt-bege);
+    padding: 3.25rem 2.5rem 3.25rem 3.25rem;
+}
+
+.crt-kick {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--crt-verde);
+    margin-bottom: 1.125rem;
+}
+
+.crt-kick::before {
+    content: "";
+    width: 1.375rem;
+    height: 2px;
+    background: var(--crt-vinho);
+}
+
+.crt-stage h1 {
+    margin: 0;
+    padding: 0;
+    font-size: clamp(2rem, 3.3vw, 3rem);
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    color: var(--crt-vinho);
+}
+
+.crt-sub {
+    margin: 1.25rem 0 0;
+    font-size: 1.15rem;
+    color: var(--crt-verde);
+    max-width: 44ch;
+}
+
+.crt-art {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 26.25rem; /* on very wide screens the picture does not grow without end */
+    margin: 0 auto;
+}
+
+.crt-trio {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.crt-trio__card {
+    background: var(--crt-white);
+    border: 1px solid var(--crt-bege);
+    border-top: 4px solid var(--crt-vinho);
+    padding: 1.375rem 1.5rem 1.625rem;
+}
+
+.crt-trio__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.875rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--crt-areia);
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--crt-verde);
+}
+
+.crt-trio__num {
+    color: var(--crt-bege);
+    letter-spacing: 0.08em;
+}
+
+.crt-trio h3 {
+    margin: 0 0 0.625rem;
+    padding: 0;
+    font-size: 1.3rem;
+    line-height: 1.22;
+    color: var(--crt-vinho);
+}
+
+.crt-trio p {
+    margin: 0;
+    color: var(--crt-verde);
+}
+
+.crt-trio strong {
+    color: var(--crt-vinho);
+}
+
+/* ---------- What timing costs ---------- */
+.crt-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin: 0.5rem 0 0.375rem;
+}
+
+.crt-bar {
+    display: grid;
+    grid-template-columns: 9.375rem minmax(0, 1fr) 8.125rem;
+    gap: 0.875rem;
+    align-items: center;
+}
+
+.crt-bar__label {
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+.crt-bar__label small {
+    display: block;
+    font-weight: 400;
+    color: var(--crt-verde);
+    font-size: 0.8rem;
+}
+
+.crt-bar__track {
+    display: flex;
+    gap: 3px;
+    height: 1.125rem;
+}
+
+.crt-bar__track i {
+    display: block;
+    height: 100%;
+    flex: none;
+    background: var(--crt-vinho);
+}
+
+.crt-bar__track i.crt-base {
+    background: var(--crt-bege);
+}
+
+.crt-bar b {
+    font-size: 1.2rem;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.crt-legend {
+    display: flex;
+    gap: 1.125rem;
+    flex-wrap: wrap;
+    font-size: 0.85rem;
+    color: var(--crt-verde);
+    margin: 4px 0 0;
+}
+
+.crt-swatch {
+    display: inline-block;
+    width: 0.75rem;
+    height: 0.75rem;
+    vertical-align: -1px;
+    margin-right: 0.375rem;
+    background: var(--crt-vinho);
+}
+
+.crt-swatch.crt-base {
+    background: var(--crt-bege);
+}
+
+.crt-result {
+    display: flex;
+    gap: 1.25rem;
+    align-items: center;
+    margin: 1rem 0 0;
+    padding-top: 1rem;
+    border-top: 1px solid var(--crt-bege);
+}
+
+.crt-result b {
+    flex: none;
+    font-size: 3rem;
+    line-height: 1;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.crt-result p {
+    margin: 0;
+    font-size: 1.05rem;
+    max-width: 62ch;
+}
+
+/* Quick-pick buttons and number field with sharp corners. */
+.st-key-crt-timing [data-testid="stNumberInput"] input {
+    font-weight: 600;
+}
+
+/* ---------- Problem and solution ----------
+ * One shared grid with two columns and five rows (head, three points, sources).
+ * Both columns share the row heights, so the thin lines between the points sit
+ * at the same height on the left and on the right (Mattia, 25.11.2026).
+ * Each cell carries the background of its column.
+ */
+.crt-ps {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2rem;
+}
+
+.crt-ps__cell {
+    padding: 0 1.75rem;
+}
+
+.crt-ps__l {
+    grid-column: 1;
+    background: var(--crt-areia);
+}
+
+.crt-ps__r {
+    grid-column: 2;
+    background: var(--crt-verde);
+    color: var(--crt-areia);
+}
+
+.crt-ps__head {
+    padding-top: 1.75rem;
+    padding-bottom: 0.5rem;
+}
+
+.crt-ps__foot {
+    padding-top: 0.25rem;
+    padding-bottom: 1.75rem;
+}
+
+.crt-ps__r .crt-col-title,
+.crt-ps__r strong {
+    color: var(--crt-white);
+}
+
+.crt-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin: 0 0 0.5rem;
+}
+
+.crt-eyebrow::before {
+    content: "";
+    width: 0.5625rem;
+    height: 0.5625rem;
+    background: currentColor;
+}
+
+.crt-col-title {
+    margin: 0;
+    padding: 0;
+    font-size: 1.3rem;
+    line-height: 1.25;
+}
+
+/* One point: number or icon in a fixed first column of the same width on both
+ * sides, text next to it, a thin line on top. The line sits inside the cell
+ * padding, so it starts and ends at the same place in both columns. */
+.crt-row {
+    display: grid;
+    grid-template-columns: 6.25rem minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+    padding: 1.125rem 0;
+    border-top: 1px solid var(--crt-bege);
+    height: 100%;
+    box-sizing: border-box;
+}
+
+.crt-ps__r .crt-row {
+    border-top-color: rgba(237, 235, 228, 0.25);
+}
+
+.crt-row p {
+    margin: 0;
+}
+
+.crt-row strong {
+    display: block;
+    font-size: 1.05rem;
+}
+
+.crt-figure {
+    font-size: 1.9rem;
+    font-weight: 700;
+    line-height: 1.1;
+    white-space: nowrap;
+    color: var(--crt-vinho);
+}
+
+.crt-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    background: rgba(237, 235, 228, 0.12);
+    border: 1px solid rgba(237, 235, 228, 0.25);
+}
+
+.crt-soon {
+    display: block;
+    margin: 0.375rem 0 0;
+    font-size: 0.85rem;
+    opacity: 0.8;
+}
+
+.crt-ps__r a {
+    display: inline-block;
+    margin-top: 0.375rem;
+    color: var(--crt-white);
+    text-decoration-color: var(--crt-bege);
+    text-underline-offset: 3px;
+}
+
+/* Phones and narrow windows: the two columns are stacked, problem first. */
+@media (max-width: 900px) {
+    .crt-ps {
+        display: flex;
+        flex-direction: column;
+    }
+    .crt-ps__l {
+        order: 1;
+    }
+    .crt-ps__r {
+        order: 2;
+    }
+    .crt-ps__r.crt-ps__head {
+        margin-top: 1rem;
+    }
+    .crt-ps__r.crt-ps__foot {
+        padding-bottom: 0.75rem;
+    }
+}
+
+/* ---------- The market today ---------- */
+[class*="st-key-crt-metric-"] {
+    border: 1px solid var(--crt-bege);
+    padding: 1rem 1.125rem;
+}
+
+.crt-metric__label {
+    display: block;
+    color: var(--crt-verde);
+    font-size: 0.85rem;
+}
+
+.crt-metric__value {
+    display: block;
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--crt-vinho);
+}
+
+.crt-metric__value.crt-weather {
+    color: var(--crt-verde);
+}
+
+.crt-metric__note {
+    font-size: 0.8rem;
+    color: var(--crt-verde);
+}
+
+.crt-spark {
+    display: block;
+    width: 100%;
+    height: 2.125rem;
+    margin-top: 0.375rem;
+}
+
+/* ---------- Closing ---------- */
+.st-key-crt-close {
+    background: var(--crt-vinho);
+    color: var(--crt-white);
+    padding: 3rem 2.75rem;
+}
+
+.crt-close-title {
+    margin: 0 0 1.125rem;
+    padding: 0;
+    font-size: 2.3rem;
+    line-height: 1.2;
+    color: var(--crt-white);
+}
+
+.crt-close-text {
+    margin: 0;
+    max-width: 62ch;
+    font-size: 1.1rem;
+    color: var(--crt-bege);
+}
+
+.crt-fine {
+    margin: 0.75rem 0 0;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    font-size: 0.85rem;
+    color: var(--crt-bege);
+}
+
+/* Links in the closing box look like two buttons: light first, outlined second. */
+.st-key-crt-close [data-testid="stPageLink"] a,
+.st-key-crt-close .crt-cta-soon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 12.5rem;
+    min-height: 3rem;
+    padding: 0 1.5rem;
+    border: 1px solid var(--crt-areia);
+    border-radius: 0;
+    font-weight: 600;
+    background: transparent;
+}
+.st-key-crt-close [data-testid="stPageLink"] a * {
+    color: var(--crt-areia) !important;
+    font-weight: 600;
+}
+.st-key-crt-close-link-0 [data-testid="stPageLink"] a {
+    background: var(--crt-areia);
+}
+.st-key-crt-close-link-0 [data-testid="stPageLink"] a * {
+    color: var(--crt-vinho) !important;
+}
+.st-key-crt-close .crt-cta-soon {
+    color: var(--crt-bege);
+    border-color: rgba(237, 235, 228, 0.35);
+    margin: 0;
+}
+
+/* ---------- Sources ---------- */
+.st-key-crt-sources li {
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
+}
+
+/* ---------- Narrow screens ---------- */
+@media (max-width: 1150px) {
+    .crt-stage {
+        gap: 2rem;
+        padding: 2.75rem 2rem 2.75rem 2.5rem;
+        background: linear-gradient(96deg, var(--crt-white) 0%, var(--crt-white) 58%, var(--crt-areia) 58%, var(--crt-areia) 100%);
+    }
+}
+
+@media (max-width: 900px) {
+    .crt-stage {
+        grid-template-columns: minmax(0, 1fr);
+        background: var(--crt-white);
+        padding: 1.75rem 1.375rem 1.75rem;
+        gap: 1.5rem;
+    }
+    .crt-visual {
+        background: var(--crt-areia);
+        padding: 1rem;
+    }
+    .crt-art {
+        max-width: 26.25rem;
+        margin: 0 auto;
+    }
+    .crt-sub {
+        max-width: none;
+    }
+    .crt-trio {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.75rem;
+    }
+    .crt-bar {
+        grid-template-columns: 6.875rem minmax(0, 1fr) 6.25rem;
+    }
+}
+
+@media (max-width: 600px) {
+    .crt-stage h1 {
+        font-size: 1.9rem;
+    }
+    .crt-bar {
+        grid-template-columns: minmax(0, 1fr) auto;
+        row-gap: 0.375rem;
+    }
+    .crt-bar__track {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+    .crt-result {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+    .crt-row {
+        grid-template-columns: 5rem minmax(0, 1fr);
+        gap: 0.75rem;
+    }
+    .crt-figure {
+        font-size: 1.4rem;
+    }
+    .st-key-crt-price,
+    .st-key-crt-timing {
+        padding: 1.125rem;
+    }
+    .st-key-crt-close {
+        padding: 2rem 1.375rem;
+    }
+    .crt-close-title {
+        font-size: 1.6rem;
+    }
+}
+
+/* ---------- Large screens: everything grows with the window ----------
+ * The mockup was designed for a laptop window of about 1,440 px. All sizes in
+ * this file are in rem, and Streamlit uses rem too. From 1,500 px on, the base
+ * size (1 rem) grows with the window width, so text, boxes and the picture keep
+ * the proportions of the mockup on big screens (Mattia, 25.11.2026).
+ */
+@media (min-width: 1500px) {
+    html {
+        font-size: 1.1vw !important;
+    }
+    /* Only the open sidebar gets the scaled width; a closed sidebar keeps
+       Streamlit's own collapsed state, so the page uses the whole width. */
+    [data-testid="stSidebar"][data-collapsed="false"] {
+        width: 18.75rem !important;
+        min-width: 18.75rem !important;
+    }
+}
+
+/* The price chart fills a box whose height is given in rem (see views/home.py). */
+.st-key-crt-chart-box {
+    height: 21rem;
+}
+
+.crt-header__icon img {
+    width: 1.375rem;
+    height: 1.375rem;
+}
+
+.crt-icon img {
+    width: 1.5rem;
+    height: 1.5rem;
+}
+
+/* =====================================================================
+ * Shared page building blocks (cocoa_risk/ui.py), used by Price and all
+ * later pages. Same look as the Overview page: white, Bege lines, sharp corners.
+ * ===================================================================== */
+
+/* Page head: kicker line, title, one sentence (no picture). */
+.crt-head h1 {
+    margin: 0;
+    padding: 0;
+    font-size: clamp(1.75rem, 2.6vw, 2.5rem);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    color: var(--crt-vinho);
+}
+.crt-head .crt-sub {
+    margin-top: 0.875rem;
+    max-width: 62ch;
+}
+
+/* Settings bar: Areia surface, Bege border. On laptops and bigger it stays right
+ * under the header while the page scrolls (Mattia, 26.11.2026, replaces decision E6);
+ * the margin sits on the sticky wrapper, so no gap opens above the stuck bar. */
+:has(> [class*="st-key-crt-setbar-"]) {
+    position: sticky;
+    top: 3.75rem; /* height of the header bar */
+    z-index: 998;
+    margin-top: 1.75rem;
+}
+[class*="st-key-crt-setbar-"] {
+    background: var(--crt-areia);
+    border: 1px solid var(--crt-bege);
+    padding: 0.875rem 1.25rem 1rem;
+    gap: 0.5rem;
+}
+/* Phones and low windows: the bar scrolls away with the page, like the header. */
+@media (max-width: 700px), (max-height: 650px) {
+    :has(> [class*="st-key-crt-setbar-"]) {
+        position: static;
+    }
+}
+.crt-settings__title {
+    margin: 0;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--crt-verde);
+}
+[class*="st-key-crt-setrow-"] {
+    flex-wrap: wrap;
+    row-gap: 0.75rem;
+}
+[class*="st-key-crt-setrow-"] > div {
+    width: auto !important;
+    flex: 0 0 auto;
+}
+
+/* Key-figure row: cards with a dark top edge. */
+[class*="st-key-crt-kpis-"] {
+    margin-top: 1.5rem;
+}
+[class*="st-key-crt-kpis-"] [class*="st-key-crt-metric-"] {
+    border-top: 3px solid var(--crt-vinho);
+}
+
+/* Sections: title + sentence, content in a framed box. */
+[class*="st-key-crt-sec-"] {
+    margin-top: 2.25rem;
+    gap: 0.5rem;
+}
+[class*="st-key-crt-box-"] {
+    margin-top: 0.5rem;
+    border: 1px solid var(--crt-bege);
+    padding: 1.25rem 1.5rem 1rem;
+    gap: 0.5rem;
+}
+.crt-section__text {
+    margin-top: 0.25rem;
+}
+
+/* Small lines under a chart: source and limit. */
+.crt-source {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--crt-verde);
+    overflow-wrap: anywhere;
+}
+.crt-limit {
+    margin: 0;
+    padding-top: 0.375rem;
+    border-top: 1px solid var(--crt-areia);
+    font-size: 0.82rem;
+    color: var(--crt-verde);
+    opacity: 0.85;
+}
+
+/* Small hint at the top right of a chart ("Drag to zoom ..."). */
+.crt-hint {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--crt-verde);
+    text-align: right;
+}
+
+/* ---------- Price page ---------- */
+/* Event table: numbered squares, filled = fixed text, empty = found in the data. */
+.crt-events {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    color: var(--crt-vinho);
+}
+.crt-events th {
+    text-align: left;
+    font-weight: 600;
+    font-size: 0.82rem;
+    padding: 0.375rem 0.5rem;
+    border-bottom: 1px solid var(--crt-vinho);
+}
+.crt-events td {
+    padding: 0.625rem 0.5rem;
+    border-bottom: 1px solid var(--crt-areia);
+    vertical-align: top;
+}
+.crt-events .crt-num-col {
+    width: 2.25rem;
+}
+.crt-events .crt-date-col {
+    width: 7.5rem;
+    white-space: nowrap;
+}
+.crt-events .crt-price-col {
+    text-align: right;
+    white-space: nowrap;
+}
+.crt-events small {
+    display: block;
+    margin-top: 0.125rem;
+    font-size: 0.78rem;
+    color: var(--crt-verde);
+}
+.crt-num {
+    display: inline-block;
+    min-width: 1.25rem;
+    padding: 0 0.25rem;
+    border: 1.5px solid var(--crt-vinho);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.1rem;
+    text-align: center;
+}
+.crt-num--fixed {
+    background: var(--crt-vinho);
+    color: var(--crt-white);
+}
+
+/* Purchases strip under the event table. */
+.st-key-crt-kpis-buys [class*="st-key-crt-metric-"] {
+    border-top: 1px solid var(--crt-bege);
+}
+
+/* "Why the two sources can differ": quiet box with a dark left edge. */
+.crt-explain {
+    margin: 1rem 0 0;
+    max-width: 75ch;
+    background: var(--crt-areia);
+    border-left: 3px solid var(--crt-vinho);
+    padding: 0.875rem 1.125rem;
+    color: var(--crt-vinho);
+    font-size: 0.95rem;
+}
+
+@media (max-width: 700px) {
+    [class*="st-key-crt-box-"] {
+        padding: 1rem 0.875rem 0.75rem;
+    }
+    .crt-events .crt-date-col {
+        width: auto;
+        white-space: normal;
+    }
+}
+
+/* ---------- Supply & climate page ---------- */
+.crt-share__big {
+    margin: 0.25rem 0 0;
+    font-size: 2.4rem;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--crt-vinho);
+}
+.crt-share__text {
+    margin: 0.25rem 0 0;
+    font-size: 0.92rem;
+    color: var(--crt-vinho);
+}
+.crt-share__parts {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+    gap: 0.25rem 0.5rem;
+    margin: 0;
+    font-size: 0.78rem;
+    color: var(--crt-verde);
+}
+.crt-share__parts span {
+    display: flex;
+    flex-direction: column;
+}
+.crt-share__parts b {
+    font-size: 0.95rem;
+    color: var(--crt-vinho);
+}
+
+/* Three plain cards (limits of a page). */
+.crt-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 0.5rem;
+}
+.crt-cards > div {
+    border: 1px solid var(--crt-bege);
+    border-top: 3px solid var(--crt-vinho);
+    padding: 1rem 1.125rem;
+}
+.crt-cards h3 {
+    margin: 0 0 0.375rem;
+    padding: 0;
+    font-size: 1.05rem;
+    color: var(--crt-vinho);
+}
+.crt-cards p {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--crt-verde);
+}
+@media (max-width: 700px) {
+    .crt-cards {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* ---------- Compare page ---------- */
+/* Places row: cocoa (fixed), up to 3 chosen series with ×, free places dashed. */
+.st-key-crt-compare-slots {
+    margin-top: 0.25rem;
+}
+.crt-slot,
+[class*="st-key-crt-slot-"] {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.375rem;
+    padding: 0 0.75rem;
+    border: 1px solid var(--crt-vinho);
+    background: var(--crt-white);
+    color: var(--crt-vinho);
+    font-size: 0.92rem;
+    font-weight: 600;
+}
+.crt-slot--cocoa {
+    background: var(--crt-vinho);
+    color: var(--crt-white);
+}
+.crt-slot--free {
+    border: 1px dashed var(--crt-bege);
+    color: var(--crt-verde);
+    font-weight: 400;
+}
+[class*="st-key-crt-slot-"] {
+    padding-right: 0.25rem;
+}
+.crt-slot__name {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+[class*="st-key-crt-slot-"] button {
+    min-height: 0;
+    padding: 0 0.5rem;
+    color: var(--crt-vinho);
+}
+.crt-lineswatch {
+    flex: 0 0 auto;
+}
+.crt-pickhint {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--crt-verde);
+}
+.st-key-crt-compare-picks {
+    row-gap: 0.75rem;
+}
+.st-key-crt-compare-picks > div {
+    width: auto !important;
+    flex: 0 0 auto;
+}
+.crt-rule {
+    margin: 0.25rem 0;
+    border: 0;
+    border-top: 1px solid var(--crt-areia);
+}
+.crt-subline {
+    margin: 0;
+    color: var(--crt-verde);
+    font-size: 0.95rem;
+}
+/* Legend line above chart 3. */
+.crt-cmp-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--crt-vinho);
+}
+.crt-cmp-legend__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+.crt-cmp-legend small {
+    color: var(--crt-verde);
+    font-size: 0.78rem;
+}
+/* Episodes: big factor and sentence. */
+.crt-episode {
+    display: flex;
+    align-items: baseline;
+    gap: 1.75rem;
+    flex-wrap: wrap;
+    padding: 0.5rem 0 0.75rem;
+    border-bottom: 1px solid var(--crt-areia);
+}
+.crt-episode__big {
+    margin: 0;
+    font-size: 2.4rem;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--crt-vinho);
+}
+.crt-episode__text {
+    margin: 0;
+    max-width: 60ch;
+    color: var(--crt-vinho);
+}
+/* Correlation: result box (Areia) and what it means (Verde). */
+.crt-verdict {
+    background: var(--crt-areia);
+    padding: 1.25rem 1.5rem;
+}
+.crt-verdict__big {
+    margin: 0.25rem 0 0.5rem;
+    font-size: 2.4rem;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--crt-vinho);
+}
+.crt-verdict__text {
+    margin: 0;
+    color: var(--crt-vinho);
+}
+.crt-verdict__check {
+    margin: 1rem 0 0;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--crt-bege);
+    font-size: 0.88rem;
+    color: var(--crt-verde);
+}
+.st-key-crt-means {
+    background: var(--crt-verde);
+    padding: 1.25rem 1.5rem;
+    gap: 0.5rem;
+}
+.crt-means__title {
+    margin: 0;
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--crt-white);
+}
+.crt-means__text {
+    margin: 0;
+    color: var(--crt-white);
+}
+.st-key-crt-means a,
+.st-key-crt-means a p {
+    color: var(--crt-white) !important;
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+/* ---------- Procurement ---------- */
+/* Steps under the page head: four links to the sections of the page. */
+.crt-steps {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-top: 1px solid var(--crt-bege);
+    border-bottom: 1px solid var(--crt-bege);
+}
+.crt-step {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    padding: 0.75rem 1rem;
+    color: var(--crt-verde) !important;
+    text-decoration: none !important;
+    border-left: 1px solid var(--crt-bege);
+}
+.crt-step:first-child {
+    border-left: 0;
+}
+.crt-step:hover {
+    background: var(--crt-areia);
+}
+.crt-step__no {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--crt-vinho);
+}
+.crt-step span:last-child {
+    font-size: 0.85rem;
+}
+/* Jump target: leaves room for the fixed header and settings bar. */
+.crt-anchor {
+    display: block;
+    scroll-margin-top: 9rem;
+}
+/* Scenario result: today, scenario, difference. */
+.crt-scn {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+}
+.crt-scn__cell {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.75rem 1rem;
+    background: var(--crt-areia);
+    color: var(--crt-verde);
+}
+.crt-scn__cell b {
+    font-size: 1.35rem;
+    color: var(--crt-vinho);
+}
+.crt-scn__cell--dark {
+    background: var(--crt-verde);
+    color: var(--crt-areia);
+}
+.crt-scn__cell--dark b {
+    color: var(--crt-white);
+}
+/* Strategy rows next to the range chart. */
+.crt-strat {
+    display: flex;
+    flex-direction: column;
+}
+.crt-strat > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 1rem;
+    padding: 0.625rem 0;
+    border-top: 1px solid var(--crt-bege);
+}
+.crt-strat b {
+    color: var(--crt-vinho);
+}
+.crt-strat span {
+    grid-column: 2;
+    grid-row: 1;
+    font-weight: 700;
+    text-align: right;
+    white-space: nowrap;
+}
+.crt-strat small {
+    font-size: 0.8rem;
+}
+.crt-strat small:last-child {
+    grid-column: 2;
+    text-align: right;
+}
+@media (max-width: 700px) {
+    .crt-steps,
+    .crt-scn {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .crt-step:nth-child(3) {
+        border-left: 0;
+    }
+    .crt-scn__cell--dark {
+        grid-column: 1 / -1;
+    }
+}
+/* Totals under the purchase table. */
+.crt-total {
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    background: var(--crt-areia);
+    font-weight: 600;
+    color: var(--crt-verde);
+}
+/* Captions at the foot of the three Supply boxes (Africa, weather points, share):
+ * one size, one colour, and pushed to the bottom so they start on the same line. */
+[class*="st-key-crt-box-supply-"] :has(> [class*="st-key-crt-boxnote-"]) {
+    margin-top: auto;
+}
+/* The share box sits in a fragment: its wrappers grow to the box height first. */
+[class*="st-key-crt-box-supply-"] > :has([class*="st-key-crt-boxnote-"]):not(:has(> [class*="st-key-crt-boxnote-"])),
+[class*="st-key-crt-box-supply-"] > :has([class*="st-key-crt-boxnote-"]):not(:has(> [class*="st-key-crt-boxnote-"])) > .stVerticalBlock {
+    flex-grow: 1;
+}
+.crt-boxnote p {
+    margin: 0;
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: var(--crt-verde);
+}
+.crt-boxnote__items {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1rem;
+}
+.crt-boxnote__items span {
+    white-space: nowrap;
+}
+
+/* ---------- Data page ---------- */
+/* Pipeline: sources -> database -> pages, lines as SVG in percent of the width. */
+.crt-pipe__heads {
+    display: grid;
+    grid-template-columns: 32% 36% 32%;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--crt-verde);
+}
+.crt-pipe__heads span:last-child {
+    text-align: right;
+}
+.crt-pipe {
+    position: relative;
+}
+.crt-pipe__svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+.crt-pipe__line {
+    fill: none;
+    stroke: var(--crt-bege);
+    stroke-width: 1.2;
+    vector-effect: non-scaling-stroke;
+}
+.crt-pipe__line--on {
+    stroke: var(--crt-vinho);
+    stroke-width: 2.2;
+}
+.crt-pipe__line--off {
+    stroke-dasharray: 3 3;
+}
+.crt-pipe__col {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 32%;
+}
+.crt-pipe__col--l {
+    left: 0;
+}
+.crt-pipe__col--r {
+    right: 0;
+}
+.crt-pipe__node {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 44px;
+    box-sizing: border-box;
+    padding: 0.2rem 0.75rem;
+    border: 1px solid var(--crt-bege);
+    background: var(--crt-white);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    line-height: 1.25;
+}
+.crt-pipe__node b {
+    font-size: 0.9rem;
+    color: var(--crt-vinho);
+}
+.crt-pipe__node span {
+    font-size: 0.75rem;
+    color: var(--crt-verde);
+}
+.crt-pipe__node--on {
+    border: 2px solid var(--crt-vinho);
+}
+.crt-pipe__node--off {
+    border-style: dashed;
+    opacity: 0.6;
+}
+.crt-pipe__db {
+    position: absolute;
+    left: 41%;
+    width: 18%;
+    height: 140px;
+    box-sizing: border-box;
+    padding: 0.75rem;
+    background: var(--crt-vinho);
+    color: var(--crt-areia);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.1rem;
+    font-size: 0.78rem;
+    line-height: 1.3;
+}
+.crt-pipe__db b {
+    font-size: 1.5rem;
+    color: var(--crt-white);
+}
+@media (max-width: 700px) {
+    .crt-pipe__heads,
+    .crt-pipe__svg {
+        display: none;
+    }
+    .crt-pipe {
+        height: auto !important;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+    .crt-pipe__col,
+    .crt-pipe__db,
+    .crt-pipe__node {
+        position: static;
+        width: auto;
+    }
+    .crt-pipe__col {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+    .crt-pipe__db {
+        height: auto;
+    }
+}
+/* Status squares: filled Verde = ok, Bege = waiting, white with Vinho border = failed. */
+.crt-sq {
+    display: inline-block;
+    width: 0.7rem;
+    height: 0.7rem;
+    margin-right: 0.45rem;
+    vertical-align: -0.05rem;
+    box-sizing: border-box;
+}
+.crt-sq--ok {
+    background: var(--crt-verde);
+}
+.crt-sq--wait {
+    background: var(--crt-bege);
+}
+.crt-sq--fail {
+    background: var(--crt-white);
+    border: 2px solid var(--crt-vinho);
+}
+.crt-legendrow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin: 0;
+    font-size: 0.78rem;
+    color: var(--crt-verde);
+}
+.crt-legendrow > span {
+    white-space: nowrap;
+}
+/* Plain table (update result per source). */
+.crt-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+}
+.crt-table th {
+    text-align: left;
+    font-weight: 600;
+    padding: 0.4rem 0.5rem;
+    border-bottom: 1px solid var(--crt-bege);
+    color: var(--crt-verde);
+}
+.crt-table td {
+    padding: 0.45rem 0.5rem;
+    border-bottom: 1px solid var(--crt-areia);
+    vertical-align: top;
+}
+.crt-table .crt-table__num {
+    text-align: right;
+}
+/* Details of one data set under the table. */
+.st-key-crt-data-detail {
+    border-top: 2px solid var(--crt-vinho);
+    padding-top: 0.75rem;
+}
+.crt-detail__title {
+    margin: 0;
+    font-weight: 700;
+    color: var(--crt-vinho);
+}
+.crt-detail {
+    display: grid;
+    grid-template-columns: minmax(0, 11rem) minmax(0, 1fr);
+    gap: 0.3rem 1rem;
+    margin: 0;
+    font-size: 0.88rem;
+}
+.crt-detail dt {
+    color: var(--crt-verde);
+}
+.crt-detail dd {
+    margin: 0;
+}
+/* Quality tiles. */
+.crt-q__big {
+    margin: 0;
+    font-size: 1.9rem;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--crt-vinho);
+}
+.crt-q__grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1.4rem);
+    gap: 0.35rem;
+    margin: 0.5rem 0;
+}
+.crt-q__grid .crt-sq {
+    width: 1.4rem;
+    height: 1.4rem;
+    margin: 0;
+}
+/* Limits: bold title left, explanation right. */
+.crt-limits {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--crt-bege);
+}
+.crt-limits li {
+    margin-left: 0 !important;
+    padding-left: 0 !important;
+    display: grid;
+    grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
+    gap: 1.5rem;
+    padding: 0.85rem 0;
+    margin: 0;
+    border-bottom: 1px solid var(--crt-bege);
+}
+.crt-limits b {
+    color: var(--crt-vinho);
+}
+/* References: terms of use, then the list with "Used on". */
+.crt-terms {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+.crt-terms div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.75rem 1rem;
+    background: var(--crt-areia);
+    font-size: 0.85rem;
+}
+.crt-terms b {
+    color: var(--crt-vinho);
+}
+.crt-refs__head,
+.crt-refs li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 14rem);
+    gap: 1.5rem;
+}
+.crt-refs__head {
+    padding: 0.4rem 0;
+    border-bottom: 1px solid var(--crt-bege);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--crt-verde);
+}
+.crt-refs ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.crt-refs li {
+    margin: 0 !important;
+    padding: 0.6rem 0 0.6rem 2.2em;
+    text-indent: -2.2em;   /* hanging indent, as in an APA list */
+    border-bottom: 1px solid var(--crt-areia);
+    font-size: 0.88rem;
+    overflow-wrap: anywhere;
+}
+.crt-refs__used {
+    text-indent: 0;
+    color: var(--crt-verde);
+    font-size: 0.82rem;
+}
+@media (max-width: 700px) {
+    .crt-limits li,
+    .crt-refs li,
+    .crt-detail {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.25rem;
+    }
+    .crt-refs__head {
+        display: none;
+    }
+    .crt-refs__used::before {
+        content: "Used on: ";
+    }
+    .crt-terms {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

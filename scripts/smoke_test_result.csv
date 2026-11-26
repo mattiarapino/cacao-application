@@ -1,0 +1,18 @@
+source,ok,first,last,rows,note
+FRED PCOCOUSDM,yes,1992-01-01,2026-09-01,417,"IMF cocoa price, monthly; last value 5918.981427980948"
+FRED DEXSZUS,yes,1971-01-04,2026-11-20,14014,"CHF per USD, daily; last value 0.8394"
+FRED DCOILBRENTEU,yes,1987-05-20,2026-11-17,9132,"Brent, daily; last value 92.94"
+FRED PSUGAISAUSDM,yes,1992-01-01,2026-09-01,417,"Sugar, monthly; last value 17.93714285714286"
+FRED DEXUSEU,yes,1999-01-04,2026-11-20,6993,"USD per EUR, daily; last value 1.0981"
+FRED DEXUSUK,yes,1971-01-04,2026-11-20,14014,"USD per GBP, daily; last value 1.3104"
+FRED PCOFFOTMUSDM,yes,1992-01-01,2026-09-01,417,"Coffee, monthly; last value 330.1219047619048"
+FRED PPOILUSDM,yes,1992-01-01,2026-09-01,417,"Palm oil, monthly; last value 1133.128854318491"
+yfinance CC=F,yes,2000-01-03,2026-11-24,6746,cocoa future; last close 5444.00; max 12565 on 2024-12-18
+yfinance LISN.SW,yes,2000-01-03,2026-11-24,6827,Lindt; last close 85500.00; max 134800 on 2025-07-21
+yfinance BARN.SW,yes,2000-01-03,2026-11-24,6827,Barry Callebaut; last close 1250.00; max 2376 on 2021-08-18
+Open-Meteo rain+temp (6 pts),yes,2026-09-25,2026-11-24,366,6 points in one call; last 0 days still empty (delay)
+Open-Meteo 1991-2000 block,yes,1991-01-01,2000-12-31,3653,10-year block works for the norm
+Open-Meteo soil moisture,yes,2026-10-25,2026-11-17,24,available DAILY
+NOAA RONI,yes,DJF 1950,ASO 2026,921,"columns ['SEAS', 'YR', 'ANOM']; last value 1.97"
+CFTC cocoa COT,yes,1986-01-15,2026-11-17,1941,market: COCOA - ICE FUTURES U.S.
+NY Fed GSCPI,yes,,,350,sheets: ['GSCPI Monthly Data']

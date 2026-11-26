@@ -1,0 +1,22 @@
+# Streamlit theme and client settings for the Cocoa Price Risk Tool.
+# Colours come from the palette in cocoa_risk/config.py (white base, Vinho text).
+
+[theme]
+base = "light"
+primaryColor = "#2E1515"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#EDEBE4"
+textColor = "#2E1515"
+borderColor = "#BAB5A0"
+baseRadius = "none"
+font = "sans serif"
+
+[client]
+toolbarMode = "minimal"
+
+[server]
+runOnSave = true
+
+[theme.sidebar]
+backgroundColor = "#EDEBE4"
+secondaryBackgroundColor = "#FFFFFF"

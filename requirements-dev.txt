@@ -1,0 +1,6 @@
+# Test tools (only on the laptops, not on Streamlit Cloud)
+-r requirements.txt
+pytest==9.2.0
+
+# Only for the click test tests/test_e2e.py (after installing: python -m playwright install chromium)
+playwright==1.65.2

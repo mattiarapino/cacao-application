@@ -1,0 +1,14 @@
+# Virtual environment (created on every laptop, never shared or submitted)
+.venv/
+
+# Python and pytest caches (created automatically)
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# macOS / editor files
+.DS_Store
+.vscode/
+
+# Streamlit secrets (never commit)
+.streamlit/secrets.toml
