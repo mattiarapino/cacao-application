@@ -1,4 +1,7 @@
-"""Tests for the Open-Meteo loader (cocoa_risk/sources/open_meteo.py), step 4. Run without internet."""
+"""Tests for the Open-Meteo loader (cocoa_risk/sources/open_meteo.py), step 4. Run without internet.
+
+Written with the help of Claude (Anthropic), see docs/ai_log.md.
+"""
 from datetime import date
 
 from cocoa_risk import config, db

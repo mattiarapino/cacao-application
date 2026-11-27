@@ -228,6 +228,7 @@ def purchase_totals(table: pd.DataFrame) -> dict:
 
 
 def _signed(value: float, decimals: int = 0) -> str:
+    """+20 / −13 with a real minus sign; a value that rounds to zero has no sign."""
     text = f"{value:+.{decimals}f}"
     return text[1:] if float(text) == 0 else text.replace("-", "−")
 

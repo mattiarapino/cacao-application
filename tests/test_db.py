@@ -1,4 +1,7 @@
-"""Tests for the SQLite layer (cocoa_risk/db.py), step 1 of the data layer plan."""
+"""Tests for the SQLite layer (cocoa_risk/db.py), step 1 of the data layer plan.
+
+Written with the help of Claude (Anthropic), see docs/ai_log.md.
+"""
 import sqlite3
 
 import pandas as pd

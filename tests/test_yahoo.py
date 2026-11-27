@@ -1,4 +1,7 @@
-"""Tests for the Yahoo loader (cocoa_risk/sources/yahoo.py), step 3. Run without internet."""
+"""Tests for the Yahoo loader (cocoa_risk/sources/yahoo.py), step 3. Run without internet.
+
+Written with the help of Claude (Anthropic), see docs/ai_log.md.
+"""
 from datetime import date
 
 import numpy as np

@@ -25,6 +25,7 @@ _CAT = catalog.SERIES_BY_ID
 
 
 def _info(sid: str, short: str, unit: str, refs: tuple[str, ...], name: str | None = None) -> dict:
+    """Display info of one series; the long name comes from the catalog unless given."""
     return {"name": name or _CAT[sid].name, "short": short, "unit": unit, "refs": refs}
 
 
@@ -62,6 +63,7 @@ PERIODS: list[str] = ["1Y", "5Y", "10Y", "ALL"]
 DEFAULT_PERIOD: str = "5Y"
 MODES: dict[str, str] = {"index": "Indexed (start = 100)", "absolute": "Absolute values"}
 DOWNLOAD: str = "Download view (CSV)"
+DOWNLOAD_LABEL: str = "Export"
 DEFAULT_SERIES: list[str] = ["coffee", "fx_chf_per_usd", "rain_CIV"]
 
 # ---------- Chart 3 ----------

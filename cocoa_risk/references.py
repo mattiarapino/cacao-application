@@ -64,6 +64,10 @@ REFERENCES: tuple[Reference, ...] = (
         "Board of Governors of the Federal Reserve System. (2026). *U.S. dollars to U.K. pound "
         "sterling spot exchange rate (DEXUSUK)* [Data set]. FRED, Federal Reserve Bank of St. Louis. Retrieved {retrieved}, from https://fred.stlouisfed.org/series/DEXUSUK"),
     Reference(
+        "breiman_2001", "Breiman", "2001",
+        "Breiman, L. (2001). Random forests. *Machine Learning, 45*(1), 5–32. "
+        "https://doi.org/10.1023/A:1010933404324", "text"),
+    Reference(
         "cftc_cot", "Commodity Futures Trading Commission", "2026",
         "Commodity Futures Trading Commission. (2026). *Commitments of Traders: Legacy futures "
         "only, cocoa (ICE Futures U.S.)* [Data set]. Retrieved {retrieved}, from "
@@ -120,6 +124,13 @@ REFERENCES: tuple[Reference, ...] = (
         "noaa_roni", "NOAA Climate Prediction Center", "2026",
         "NOAA Climate Prediction Center. (2026). *Relative Oceanic Niño Index (RONI)* [Data set]. "
         "Retrieved {retrieved}, from https://www.cpc.ncep.noaa.gov/data/indices/RONI.ascii.txt"),
+    Reference(
+        "pedregosa_2011", "Pedregosa et al.", "2011",
+        "Pedregosa, F., Varoquaux, G., Gramfort, A., Michel, V., Thirion, B., Grisel, O., Blondel, "
+        "M., Prettenhofer, P., Weiss, R., Dubourg, V., Vanderplas, J., Passos, A., Cournapeau, D., "
+        "Brucher, M., Perrot, M., & Duchesnay, É. (2011). Scikit-learn: Machine learning in Python. "
+        "*Journal of Machine Learning Research, 12*, 2825–2830. "
+        "https://jmlr.org/papers/v12/pedregosa11a.html", "soft"),
     Reference(
         "reuters_2024", "Reuters", "2024",
         "Reuters. (2024, September 30). *Ivory Coast raises cocoa farmgate price by 20% for "

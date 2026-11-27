@@ -1,5 +1,6 @@
 /*
- * Styles for the app frame (header, footer) and the Overview page (mockup V37).
+ * Styles for the whole app: frame (header, sidebar, footer), shared building blocks
+ * (settings bar, key figures, sections, tables) and the page-specific parts.
  * Design rules (Mattia, 24.11.2026): white is the main colour, palette colours only
  * as accents, sharp corners, plain business look.
  *
@@ -549,12 +550,24 @@ body:has([data-testid="stSidebar"][data-collapsed="true"]) .crt-header__bar {
     opacity: 0.8;
 }
 
+/* Page link on its own line under the text, as a small label (Mattia 26.11.). */
 .crt-ps__r a {
-    display: inline-block;
-    margin-top: 0.375rem;
+    display: block;
+    width: fit-content;
+    margin-top: 0.75rem;
+    padding-bottom: 0.125rem;
+    border-bottom: 1px solid var(--crt-bege);
     color: var(--crt-white);
-    text-decoration-color: var(--crt-bege);
-    text-underline-offset: 3px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    line-height: 1.4;
+    text-transform: uppercase;
+    text-decoration: none;
+}
+
+.crt-ps__r a:hover {
+    border-bottom-color: var(--crt-white);
 }
 
 /* Phones and narrow windows: the two columns are stacked, problem first. */
@@ -1610,4 +1623,102 @@ body:has([data-testid="stSidebar"][data-collapsed="true"]) .crt-header__bar {
     .crt-terms {
         grid-template-columns: minmax(0, 1fr);
     }
+}
+
+/* Home "The market today": link to the page at the bottom of each card, same label
+   style as the links under "Our solution" (Mattia 26.11.). */
+.st-key-crt-market [class*="st-key-crt-metric-"] > [data-testid="stElementContainer"]:last-child:not(:first-child) {
+    margin-top: auto;
+}
+
+.crt-cardlink {
+    display: block;
+    width: fit-content;
+    margin-top: 0.75rem;
+    padding-bottom: 0.125rem;
+    border-bottom: 1px solid var(--crt-bege);
+    color: var(--crt-vinho);
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    line-height: 1.4;
+    text-transform: uppercase;
+    text-decoration: none;
+}
+
+.crt-cardlink:hover {
+    border-bottom-color: var(--crt-vinho);
+}
+
+/* Compare: CSV download in the settings bar, with a label and the same height as
+   the segmented controls next to it (Mattia 26.11.). */
+.crt-setlabel {
+    margin: 0 0 0.25rem;
+    font-size: 0.875rem;
+    line-height: 1.5rem;   /* 24 px, same as Streamlit's widget labels */
+    color: var(--crt-vinho);
+}
+.st-key-crt-compare-export [data-testid="stDownloadButton"] button {
+    min-height: 0 !important;
+    height: 2rem !important;   /* 32 px, same as the segmented controls */
+    padding: 0 1rem !important;
+    background: var(--crt-white);
+    border: 1px solid var(--crt-bege);
+    border-radius: 0;
+    font-size: 0.875rem;
+}
+.st-key-crt-compare-export [data-testid="stDownloadButton"] button:hover {
+    border-color: var(--crt-vinho);
+    color: var(--crt-vinho);
+}
+
+/* Home closing box: clear hover state, so both links read as buttons (Mattia 26.11.). */
+.st-key-crt-close [data-testid="stPageLink"] a {
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.st-key-crt-close [data-testid="stPageLink"] a::after {
+    content: "→";
+    margin-left: 0.5rem;
+    transition: transform 0.15s ease;
+}
+.st-key-crt-close [data-testid="stPageLink"] a:hover::after {
+    transform: translateX(3px);
+}
+.st-key-crt-close-link-0 [data-testid="stPageLink"] a::after {
+    color: var(--crt-vinho);
+}
+.st-key-crt-close-link-1 [data-testid="stPageLink"] a::after {
+    color: var(--crt-areia);
+}
+.st-key-crt-close-link-0 [data-testid="stPageLink"] a:hover {
+    background: var(--crt-white);
+    border-color: var(--crt-white);
+}
+.st-key-crt-close-link-1 [data-testid="stPageLink"] a:hover {
+    background: var(--crt-areia);
+}
+.st-key-crt-close-link-1 [data-testid="stPageLink"] a:hover * {
+    color: var(--crt-vinho) !important;
+}
+.st-key-crt-close-link-1 [data-testid="stPageLink"] a:hover::after {
+    color: var(--crt-vinho);
+}
+
+/* Number fields in a settings bar: same height and look as the segmented controls
+   next to them (Mattia 26.11.). */
+[class*="st-key-crt-setrow-"] [data-testid="stNumberInputContainer"] {
+    height: 2rem;
+    min-height: 0;
+    background: var(--crt-white);
+    border: 1px solid var(--crt-bege);
+    border-radius: 0;
+}
+[class*="st-key-crt-setrow-"] [data-testid="stNumberInputContainer"] input {
+    height: 100%;
+    min-height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    background: var(--crt-white);
+    font-size: 0.875rem;
 }

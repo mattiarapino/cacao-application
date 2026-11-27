@@ -267,12 +267,15 @@ def render_problem_solution(timing: dict | None) -> None:
 
 # ---------- 5. The market today ----------
 def _metric(key: str, label: str, value: str, note: str, extra: str = "",
-            value_class: str = "") -> None:
-    """One key-figure card (R3-S7)."""
+            value_class: str = "", page: str = "", link: str = "") -> None:
+    """One key-figure card (R3-S7), optionally with a link to its page at the bottom."""
     with st.container(key=key, height="stretch"):
         st.html(f'<span class="crt-metric__label">{escape(label)}</span>'
                 f'<span class="crt-metric__value {value_class}">{escape(value)}</span>'
                 f'<span class="crt-metric__note">{escape(note)}</span>{extra}')
+        if page and _page_exists(page):  # plain link, so it sits inside the card
+            st.html(f'<a class="crt-cardlink" href="./{Path(page).stem}" target="_self">'
+                    f'{escape(link)} →</a>')
 
 
 def render_market_today() -> None:
@@ -291,7 +294,8 @@ def _market_cards() -> None:
         if "price" in k:
             change = k.get("change_1m_pct")
             note = f"{hl.fmt_pct(change)} in 1 month" if change is not None else hl.fmt_day(k["price_date"])
-            _metric("crt-metric-price", content.MARKET_PRICE_LABEL, f"{hl.fmt_int(k['price'])} USD/t", note)
+            _metric("crt-metric-price", content.MARKET_PRICE_LABEL, f"{hl.fmt_int(k['price'])} USD/t", note,
+                    page=content.PRICE_PAGE, link=content.PRICE_LINK)
         else:
             _metric("crt-metric-price", content.MARKET_PRICE_LABEL, "–", content.MARKET_NO_DATA)
     one_year_ago = (pd.Timestamp.today() - pd.DateOffset(months=13)).date()
@@ -302,15 +306,15 @@ def _market_cards() -> None:
                 points = hl.monthly_anomalies(queries.weather(code, "rain", start=one_year_ago))
                 spark = hl.sparkline_img(points, COLORS["verde"], COLORS["bege"], content.MARKET_SPARK_ALT)
                 _metric(f"crt-metric-rain-{code}", label, hl.fmt_pct(k["rain_anomaly"][code], 0),
-                        content.MARKET_RAIN_NOTE, spark, "crt-weather")
+                        content.MARKET_RAIN_NOTE, spark, "crt-weather",
+                        page=content.SUPPLY_PAGE, link=content.SUPPLY_LINK)
             else:
                 _metric(f"crt-metric-rain-{code}", label, "–", content.MARKET_NO_DATA)
-            if _page_exists(content.SUPPLY_PAGE):
-                st.page_link(content.SUPPLY_PAGE, label=content.SUPPLY_LINK)
     with cols[3]:
         if "roni" in k:
             _metric("crt-metric-enso", content.MARKET_ENSO_LABEL, f"{k['roni']:+.2f}".replace("-", "−"),
-                    f"{k['roni_phase']} · {hl.season_label(k['roni_month'])}")
+                    f"{k['roni_phase']} · {hl.season_label(k['roni_month'])}",
+                    page=content.SUPPLY_PAGE, link=content.SUPPLY_LINK)
         else:
             _metric("crt-metric-enso", content.MARKET_ENSO_LABEL, "–", content.MARKET_NO_DATA)
 

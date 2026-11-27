@@ -1,4 +1,7 @@
-"""Shared test setup: make the project importable and give each test its own empty database."""
+"""Shared test setup: make the project importable and give each test its own empty database.
+
+Written with the help of Claude (Anthropic), see docs/ai_log.md.
+"""
 import sys
 from pathlib import Path
 

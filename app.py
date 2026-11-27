@@ -2,6 +2,8 @@
 
 Streamlit reruns this whole script on every interaction, first this file and then
 the active page inside it. Everything here therefore appears on every page.
+
+Written with the help of Claude (Anthropic), see docs/ai_log.md.
 """
 import streamlit as st
 

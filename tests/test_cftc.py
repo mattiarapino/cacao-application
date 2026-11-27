@@ -1,4 +1,7 @@
-"""Tests for the CFTC loader (cocoa_risk/sources/cftc.py), step 9. Run without internet."""
+"""Tests for the CFTC loader (cocoa_risk/sources/cftc.py), step 9. Run without internet.
+
+Written with the help of Claude (Anthropic), see docs/ai_log.md.
+"""
 from datetime import date
 
 import pytest

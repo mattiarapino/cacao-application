@@ -19,6 +19,7 @@ import csv
 import re
 import io
 import os
+import shutil
 import socket
 import subprocess
 import sys
@@ -37,6 +38,7 @@ APP_DIR = Path(__file__).resolve().parent.parent
 
 
 def _free_port() -> int:
+    """A free local port for the test server."""
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         return s.getsockname()[1]
@@ -161,10 +163,12 @@ def _wait_until_ready(tab) -> None:
 
 
 def _no_error_on_page(tab) -> None:
+    """Fail if Streamlit shows a Python traceback."""
     assert tab.locator('[data-testid="stException"]').count() == 0, "The page shows a Python error."
 
 
 def _open_data_page(tab) -> None:
+    """Click Data in the sidebar and wait until the page is drawn."""
     tab.locator('[data-testid="stSidebar"]').get_by_role("link", name="Data", exact=True).click()
     tab.get_by_role("heading", name="Where every number comes from").wait_for()
     _wait_until_ready(tab)
@@ -184,6 +188,7 @@ def _set_date(tab, label: str, value: str) -> None:
 
 
 def _export_box(tab):
+    """Locator of the CSV export section."""
     return tab.locator(".st-key-crt-box-data-export")
 
 
@@ -323,6 +328,7 @@ def test_data_update_offline_source_filter_bar_click_and_footer_jump(offline_url
 
 
 def _offline_flow(page) -> None:
+    """Run the update without internet and check the message."""
     _open_data_page(page)
     page.get_by_role("button", name="Update data").click()
     page.get_by_text("Is the internet connection on?").first.wait_for(timeout=120_000)
@@ -378,6 +384,7 @@ def test_data_page_fits_every_screen(app_url, width):
 
 # ---------- Price page (plan Price 8.4) ----------
 def _open_price_page(tab) -> None:
+    """Open the Price page from the sidebar (opening the sidebar first on phones)."""
     link = tab.locator('[data-testid="stSidebar"]').get_by_role("link", name="Price", exact=True)
     if link.bounding_box()["x"] < 0:  # the sidebar starts closed on small screens
         tab.locator('[data-testid="stExpandSidebarButton"]').click()
@@ -470,6 +477,7 @@ def test_price_page_fits_every_screen(app_url, width):
 
 # ---------- Supply & climate page ----------
 def _open_supply_page(tab) -> None:
+    """Open the Supply page from the sidebar (opening the sidebar first on phones)."""
     link = tab.locator('[data-testid="stSidebar"]').get_by_role("link", name="Supply & climate",
                                                                 exact=True)
     if link.bounding_box()["x"] < 0:  # the sidebar starts closed on small screens
@@ -604,6 +612,7 @@ def compare_url(tmp_path_factory):
 
 
 def _open_compare_page(tab) -> None:
+    """Open the Compare page from the sidebar (opening the sidebar first on phones)."""
     link = tab.locator('[data-testid="stSidebar"]').get_by_role("link", name="Compare", exact=True)
     if link.bounding_box()["x"] < 0:  # the sidebar starts closed on small screens
         tab.locator('[data-testid="stExpandSidebarButton"]').click()
@@ -702,6 +711,7 @@ def test_compare_page_fits_every_screen(compare_url, width):
 
 # ---------- Procurement (plan 8.5) ----------
 def _open_procurement_page(tab) -> None:
+    """Open the Procurement page from the sidebar (opening the sidebar first on phones)."""
     link = tab.locator('[data-testid="stSidebar"]').get_by_role("link", name="Procurement",
                                                                 exact=True)
     if link.bounding_box()["x"] < 0:  # the sidebar starts closed on small screens
@@ -714,6 +724,7 @@ def _open_procurement_page(tab) -> None:
 
 
 def _slider_value(tab) -> str:
+    """Current value of the price change slider."""
     return tab.locator('.st-key-crt_procurement_change input[type="range"]').input_value()
 
 
@@ -805,4 +816,60 @@ def test_procurement_page_fits_every_screen(compare_url, width):
         steps = tab.locator(".crt-step")
         rows = {round(steps.nth(i).bounding_box()["y"]) for i in range(4)}
         assert len(rows) == (2 if width <= 700 else 1)
+        browser.close()
+
+
+# ---------- Model page (R5) ----------
+@pytest.fixture(scope="module")
+def real_url(tmp_path_factory):
+    """The app on a copy of the shipped database: the model needs years of real data."""
+    test_db = tmp_path_factory.mktemp("e2e_model") / "e2e.db"
+    shutil.copy(APP_DIR / "data" / "cocoa.db", test_db)
+    yield from _serve(test_db)
+
+
+def _open_model_page(tab) -> None:
+    """Wait until the model has trained and the last chart is drawn."""
+    tab.locator(".st-key-crt-box-model-test .js-plotly-plot").first.wait_for(timeout=90_000)
+    _wait_until_ready(tab)
+
+
+def test_model_page_settings_and_procurement_hint(real_url):
+    """Period and currency change the page; the Procurement hint shows the same swing."""
+    with sync_api.sync_playwright() as p:
+        browser = p.chromium.launch()
+        tab = browser.new_page(viewport={"width": 1280, "height": 900})
+        tab.goto(real_url.rstrip("/") + "/model")
+        _open_model_page(tab)
+        _no_error_on_page(tab)
+        swing = tab.locator(".crt-metric__value").first.inner_text()
+        assert swing.startswith("±") and swing.endswith("%")
+        assert "USD/t" in tab.locator(".crt-metric__value").nth(1).inner_text()
+        _click_option(tab, "CHF")
+        assert "CHF/t" in tab.locator(".crt-metric__value").nth(1).inner_text()
+        _click_option(tab, "1Y")
+        _no_error_on_page(tab)
+        tab.get_by_role("link", name="Test").first.click()  # step link jumps to the section
+        tab.locator('[data-testid="stSidebar"]').get_by_role(
+            "link", name="Procurement", exact=True).click()
+        tab.get_by_text("Model hint: price risk next month").wait_for(timeout=60_000)
+        assert swing in tab.locator(".st-key-crt-box-proc-model").inner_text()
+        _no_error_on_page(tab)
+        browser.close()
+
+
+@pytest.mark.parametrize("width", [390, 1280])
+def test_model_page_fits_every_screen(real_url, width):
+    with sync_api.sync_playwright() as p:
+        browser = p.chromium.launch()
+        tab = browser.new_page(viewport={"width": width, "height": 1000})
+        tab.goto(real_url.rstrip("/") + "/model")
+        _open_model_page(tab)
+        _no_error_on_page(tab)
+        overflow = tab.evaluate(
+            "() => [...document.querySelectorAll('[data-testid=\"stMain\"] *')]"
+            ".filter(e => e.getBoundingClientRect().right > window.innerWidth + 1"
+            " && e.offsetParent !== null && !e.closest('.js-plotly-plot'))"
+            ".map(e => e.className + ': ' + (e.innerText || '').slice(0, 40))")
+        assert overflow == [], f"Elements run over the right edge at {width} px: {overflow}"
         browser.close()

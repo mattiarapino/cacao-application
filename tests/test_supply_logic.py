@@ -15,6 +15,7 @@ from cocoa_risk import supply_logic as sl
 
 
 def _daily(start: str, end: str, value) -> pd.Series:
+    """Daily series; `value` is a number or a function of the dates."""
     days = pd.date_range(start, end, freq="D")
     values = value(days) if callable(value) else [float(value)] * len(days)
     return pd.Series(values, index=days, dtype=float)

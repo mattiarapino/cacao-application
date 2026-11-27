@@ -41,13 +41,14 @@ REF_KEY = "crt_data_ref_type"
 # Pages that read data, in the order of the base plan (Data itself lists everything).
 PIPE_PAGES: list[tuple[str, str]] = [
     ("home", "Home"), ("price", "Price"), ("supply", "Supply & climate"),
-    ("compare", "Compare"), ("model", "Model"), ("procurement", "Procurement"),
+    ("compare", "Compare"), ("model", "Risk forecast"), ("procurement", "Procurement"),
 ]
 SQUARE = {"ok": "crt-sq crt-sq--ok", "wait": "crt-sq crt-sq--wait", "fail": "crt-sq crt-sq--fail",
           "none": "crt-sq crt-sq--wait"}
 
 
 def _local(ts: datetime) -> datetime:
+    """UTC time stamp from the update log in Swiss time (config.LOCAL_TZ)."""
     return ts.astimezone(ZoneInfo(config.LOCAL_TZ))
 
 
@@ -86,6 +87,7 @@ def _overview() -> pd.DataFrame:
 
 # ---------- 1. Head ----------
 def render_head() -> None:
+    """Kicker, title and one sentence (R1)."""
     ui.page_head(txt.KICKER, txt.TITLE, txt.INTRO)
 
 
@@ -95,6 +97,8 @@ def _pipeline_html(summary: dict, overview: pd.DataFrame, selected: str | None) 
     provs = list(catalog.PROVIDER_NAMES)
     usage = dl.page_usage(catalog.SERIES_PAGES, [p for p, _ in PIPE_PAGES])
     built = {item.get("url_path", "home") for item in config.NAV_ITEMS}
+    # The SVG is 100 units wide and stretched to the box, so x values are percent:
+    # source column ends at 32, database tile sits between 41 and 59, pages start at 68.
     height = 6 * 52
     ys_left = [height * (i + 0.5) / len(provs) for i in range(len(provs))]
     ys_right = [height * (i + 0.5) / len(PIPE_PAGES) for i in range(len(PIPE_PAGES))]
@@ -133,17 +137,20 @@ def _pipeline_html(summary: dict, overview: pd.DataFrame, selected: str | None) 
 
 
 def _provider_changed() -> None:
+    """Provider and topic filter exclude each other: picking a provider resets the topic."""
     if st.session_state.get(PROVIDER_KEY):
         st.session_state[TOPIC_KEY] = "All"
 
 
 def _topic_changed() -> None:
+    """Picking a topic clears the provider filter (see _provider_changed)."""
     if st.session_state.get(TOPIC_KEY) not in (None, "All"):
         st.session_state[PROVIDER_KEY] = None
 
 
 @ui.safe_section
 def render_pipeline(overview: pd.DataFrame) -> None:
+    """Section 2: sources -> database -> pages, status of the last update, provider filter (R2-S4)."""
     with ui.section(txt.PIPE_TITLE, txt.PIPE_TEXT, "data-pipe"):
         summary = queries.db_summary()
         selected = st.session_state.get(PROVIDER_KEY)
@@ -164,6 +171,7 @@ def render_pipeline(overview: pd.DataFrame) -> None:
 
 # ---------- 3. Update ----------
 def _results_from_log() -> list[update.UpdateResult]:
+    """Rebuild the last run's results from the update_log table (after a restart or reload)."""
     rows = queries.last_update_run()["rows"]
     names = {s.series_id: s.name for s in catalog.SERIES}
     return [update.UpdateResult(r["source"], names.get(r["source"], r["source"]), r["status"],
@@ -173,6 +181,11 @@ def _results_from_log() -> list[update.UpdateResult]:
 
 @ui.safe_section
 def render_update(overview: pd.DataFrame) -> None:
+    """Section 3: update button and the result per source, grouped by provider (R2-S5).
+
+    Shows the results of this session if there are any, otherwise those of the last run
+    in the log, so the table is never empty after a fresh start.
+    """
     with ui.section(txt.UP_TITLE, txt.UP_TEXT, "data-update"):
         last = queries.freshness()["last_update"]
         with st.container(horizontal=True, vertical_alignment="center", gap="medium"):
@@ -206,10 +219,12 @@ def render_update(overview: pd.DataFrame) -> None:
 
 # ---------- 4. Coverage ----------
 def _coverage_figure(o: pd.DataFrame, open_id: str | None) -> go.Figure:
+    """Gantt-like bars from the first to the last value of each series, coloured by freshness."""
     o = o.dropna(subset=["first", "last"]).iloc[::-1]
     fill = {"ok": C["second"], "wait": C["minor"], "fail": P["white"], "none": C["minor"]}
     start = pd.to_datetime(o["first"])
-    end = pd.to_datetime(o["last"]) + pd.Timedelta(days=1)
+    end = pd.to_datetime(o["last"]) + pd.Timedelta(days=1)  # last day counts in full
+    # On a date axis Plotly reads bar lengths as milliseconds from the base.
     fig = go.Figure(go.Bar(
         y=o["name"], base=start, x=(end - start).dt.total_seconds() * 1000, orientation="h",
         customdata=o["series_id"],
@@ -232,6 +247,7 @@ def _coverage_figure(o: pd.DataFrame, open_id: str | None) -> go.Figure:
 
 @ui.safe_section
 def render_coverage(o: pd.DataFrame) -> None:
+    """Section 4: how far back each data set goes; a click on a bar opens its details."""
     with ui.section(txt.COV_TITLE, txt.COV_TEXT, "data-cover"):
         topics = ["All", *dl.TOPICS]
         st.session_state.setdefault(TOPIC_KEY, "All")
@@ -264,6 +280,7 @@ def render_coverage(o: pd.DataFrame) -> None:
 
 # ---------- 5. Table and details ----------
 def _mini_figure(s: pd.Series, unit: str) -> go.Figure:
+    """Small sparkline of the last values, with the latest value written at the end."""
     fig = go.Figure(go.Scatter(x=s.index, y=s.values, mode="lines",
                                line={"color": C["main"], "width": 1.5},
                                hovertemplate=f"%{{x|%b %Y}} · %{{y:,.2f}} {unit}<extra></extra>"))
@@ -279,6 +296,7 @@ def _mini_figure(s: pd.Series, unit: str) -> go.Figure:
 
 
 def _detail(o: pd.DataFrame, series_id: str) -> None:
+    """Detail box of one series: reason, unit, publication lag, gaps, pages and a mini chart."""
     row = o[o["series_id"] == series_id]
     if row.empty:
         return
@@ -304,6 +322,7 @@ def _detail(o: pd.DataFrame, series_id: str) -> None:
 
 @ui.safe_section
 def render_overview(o: pd.DataFrame) -> None:
+    """Section 5: searchable table of all data sets; selecting a row opens its details (R2-S7)."""
     with ui.section(txt.TAB_TITLE, txt.TAB_TEXT, "data-table"):
         search = st.text_input(txt.TAB_SEARCH, key=SEARCH_KEY, placeholder=txt.TAB_SEARCH_PH,
                                width=320)
@@ -332,6 +351,7 @@ def render_overview(o: pd.DataFrame) -> None:
 
 # ---------- 6. Quality ----------
 def _xcheck_figure(xc: pd.DataFrame) -> go.Figure:
+    """Monthly gap between CC=F and the IMF price in %; gaps above 10 % are highlighted."""
     big = xc["diff_pct"].abs() > 10
     fig = go.Figure(go.Bar(x=xc["month"], y=xc["diff_pct"],
                            marker={"color": [C["main"] if b else C["minor"] for b in big]},
@@ -344,12 +364,14 @@ def _xcheck_figure(xc: pd.DataFrame) -> go.Figure:
 
 
 def _points_figure(points: pd.DataFrame) -> go.Figure:
+    """The weather points as a tiny lon/lat scatter, split by country."""
     fig = go.Figure()
     for country, color in (("CIV", C["main"]), ("GHA", C["second"])):
         p = points[points["country"] == country]
         fig.add_trace(go.Scatter(x=p["lon"], y=p["lat"], mode="markers",
                                  marker={"symbol": "square", "size": 10, "color": color},
                                  hovertext=p["name"], hoverinfo="text", name=country))
+    # Dashed line at about 3.1° W: the border between Côte d'Ivoire and Ghana.
     fig.add_vline(x=-3.1, line={"color": C["minor"], "dash": "dash", "width": 1})
     charts.base_layout(fig, height=130, hovermode="closest")
     fig.update_xaxes(visible=False, range=[-8, 0], fixedrange=True)
@@ -364,6 +386,7 @@ def _points_figure(points: pd.DataFrame) -> go.Figure:
 
 @ui.safe_section
 def render_quality(o: pd.DataFrame) -> None:
+    """Section 6: three quality checks: price cross-check, weather points, last update log (R2-S3)."""
     with ui.section(txt.Q_TITLE, txt.Q_TEXT, "data-quality", boxed=False):
         cols = st.columns(3, gap="small")
         with cols[0], st.container(key="crt-box-data-q1", height="stretch"):
@@ -391,6 +414,7 @@ def render_quality(o: pd.DataFrame) -> None:
             st.html(f'<p class="crt-settings__title">{txt.Q_LOG}</p>')
             log = queries.last_update_run()
             rows = log["rows"].set_index("source") if not log["rows"].empty else None
+            # ok = in the log without error, fail = in the log with an error, wait = not run yet.
             states = [("ok" if rows is not None and s.series_id in rows.index
                        and rows.loc[s.series_id, "status"] == "ok" else
                        "fail" if rows is not None and s.series_id in rows.index else "wait")
@@ -407,10 +431,12 @@ def render_quality(o: pd.DataFrame) -> None:
 
 # ---------- 7. Export ----------
 def _export_choices() -> dict[str, str]:
+    """Series offered for the CSV export: IMF cocoa plus the series of the Compare page."""
     return {"imf_cocoa": catalog.SERIES_BY_ID["imf_cocoa"].name, **queries.compare_choices()}
 
 
 def _period_changed(first: date, last: date) -> None:
+    """A quick pick (e.g. 5Y) fills both date fields."""
     code = st.session_state.get(EX_PERIOD_KEY)
     if code:
         st.session_state[EX_FROM_KEY], st.session_state[EX_TO_KEY] = \
@@ -418,18 +444,23 @@ def _period_changed(first: date, last: date) -> None:
 
 
 def _dates_changed() -> None:
+    """A date typed by hand replaces the quick pick."""
     st.session_state[EX_PERIOD_KEY] = None  # an own date replaces the quick pick
 
 
 @st.fragment
 def render_export() -> None:
+    """Section 7: pick series and period, preview and download them as one CSV (R4-S6).
+
+    Runs as a fragment, so changing the choice does not rerun the whole page.
+    """
     try:
         with ui.section(txt.EX_TITLE, txt.EX_TEXT, "data-export"):
             summary = queries.db_summary()
             if summary["last"] is None:
                 ui.empty_state(txt.NO_DATA)
                 return
-            first, last = date(1950, 1, 1), summary["last"]
+            first, last = date(1950, 1, 1), summary["last"]  # 1950 = oldest data (RONI)
             choices = _export_choices()
             st.session_state.setdefault(EX_SERIES_KEY, txt.EX_DEFAULT)
             st.session_state.setdefault(EX_PERIOD_KEY, "5Y")
@@ -468,6 +499,7 @@ def render_export() -> None:
 # ---------- 8. Limits ----------
 @ui.safe_section
 def render_limits() -> None:
+    """Section 8: what the tool cannot do (R1-S2); publication lags come from the catalog."""
     ui.anchor("limits")
     with ui.section(txt.LIM_TITLE, txt.LIM_TEXT, "data-limits", boxed=False):
         fill = {"fx": dl.lag_phrase(["fx_chf_per_usd", "brent"]), "roni": dl.lag_phrase(["roni"]),
@@ -506,6 +538,7 @@ def _page_sources() -> dict[str, str]:
 
 
 def _used_on(key: str, usage: dict[str, list[str]]) -> str:
+    """Pages that cite a reference; tools like Streamlit get a fixed label instead."""
     special = {"streamlit": txt.USED_WHOLE_APP, "claude": txt.USED_CODE, "yfinance": "Data (update)"}
     if key in special:
         return special[key]
@@ -515,6 +548,7 @@ def _used_on(key: str, usage: dict[str, list[str]]) -> str:
 
 @ui.safe_section
 def render_references() -> None:
+    """Section 9: full APA 7 reference list with filter, copy box and the weather points (R1-S3)."""
     ui.anchor("references")
     with ui.section(txt.REF_TITLE, txt.REF_TEXT.format(
             example=references.parenthetical("yahoo_ccf")), "data-refs", boxed=False):
@@ -549,6 +583,7 @@ def render_references() -> None:
 
 
 def main() -> None:
+    """Build the page in mockup order; sections that need data are skipped on an empty database."""
     render_head()
     _jump_to_limits()
     o = _overview()

@@ -49,6 +49,7 @@ def start_date(series: Series) -> date:
 
 # ---------- One function per kind of source; each returns the number of new rows ----------
 def _update_cocoa(series: Series) -> int:
+    """Cocoa futures CC=F (yfinance) into "prices", then flag the contract rolls again."""
     new = db.upsert(yahoo.fetch_cocoa(start_date(series), date.today()), "prices")
     # Roll jumps need the whole history (rolling window), so they are recomputed here.
     prices = db.read("SELECT * FROM prices ORDER BY date")
@@ -59,32 +60,38 @@ def _update_cocoa(series: Series) -> int:
 
 
 def _update_yahoo_series(series: Series) -> int:
+    """Other Yahoo series (e.g. Lindt and Barry Callebaut shares) into "series_values"."""
     return db.upsert(yahoo.fetch_series(series, start_date(series), date.today()), "series_values")
 
 
 def _update_fred(series: Series) -> int:
+    """One FRED series (FX rates, oil, IMF commodity prices) into "series_values"."""
     return db.upsert(fred.fetch(series, start_date(series), date.today()), "series_values")
 
 
 def _update_cftc(series: Series) -> int:
+    """Weekly CFTC fund positions in cocoa into "series_values"."""
     return db.upsert(cftc.fetch(series, start_date(series), date.today()), "series_values")
 
 
 def _update_gscpi(series: Series) -> int:
+    """Monthly NY Fed supply chain index into "series_values"."""
     return db.upsert(gscpi.fetch(series, start_date(series), date.today()), "series_values")
 
 
 def _update_weather(series: Series) -> int:
+    """Daily rain and temperature of all weather points (Open-Meteo) into "weather_daily"."""
     return db.upsert(open_meteo.fetch(start_date(series), date.today()), "weather_daily")
 
 
 def _update_roni(series: Series) -> int:
+    """El Niño index RONI (NOAA) into "enso"."""
     # The file is small and NOAA revises older values, so it is always replaced in full.
     return db.replace_all(noaa.fetch(), "enso")
 
 
 def _job_for(series: Series) -> Callable[[Series], int] | None:
-    """Pick the update function for a catalog entry (None = loader not built yet)."""
+    """Pick the update function for a catalog entry (None = no loader for it)."""
     if series.series_id == "cocoa_close":
         return _update_cocoa
     return {

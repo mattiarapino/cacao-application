@@ -1,4 +1,7 @@
-"""Consistency checks across files (base plan 11.2): palette, sources, facts, navigation."""
+"""Consistency checks across files (base plan 11.2): palette, sources, facts, navigation.
+
+Written with the help of Claude (Anthropic), see docs/ai_log.md.
+"""
 import ast
 import re
 
@@ -10,6 +13,7 @@ HEX = re.compile(r"#[0-9A-Fa-f]{6}\b")
 
 
 def _code_files():
+    """All Python files of the app code (cocoa_risk and views)."""
     for folder in ("cocoa_risk", "views"):
         yield from (config.BASE_DIR / folder).rglob("*.py")
 
@@ -53,7 +57,7 @@ def test_navigation_files_exist_with_docstring():
 
 
 def test_navigation_follows_base_plan_order():
-    order = ["Home", "Price", "Supply & climate", "Compare", "Model", "Procurement", "Data"]
+    order = ["Home", "Price", "Supply & climate", "Compare", "Risk forecast", "Procurement", "Data"]
     titles = [item["title"] for item in config.NAV_ITEMS]
     assert titles == [t for t in order if t in titles]
 

@@ -1,8 +1,11 @@
 """App tests (AppTest): the app starts, shows the frame and the Overview page after mockup V37.
 
 These tests run the real app on the real database data/cocoa.db (read only).
+
+Written with the help of Claude (Anthropic), see docs/ai_log.md.
 """
 import re
+from html import escape
 from datetime import date
 import sys
 import tomllib
@@ -139,6 +142,7 @@ def _metric_values(at: AppTest) -> list[str]:
 
 
 def _no_errors(at: AppTest) -> None:
+    """Fail if the page raised or shows an error box."""
     assert not at.exception
     assert [e.value for e in at.error] == []
 
@@ -293,11 +297,13 @@ def test_supply_page_on_an_empty_database(temp_db) -> None:
 
 # ---------- Compare page (plan Compare 8.3 and 8.5) ----------
 def _compare_page(at: AppTest | None = None) -> AppTest:
+    """Open the Compare page (in a fresh app unless one is given)."""
     at = at or _run_app()
     return at.switch_page("views/compare.py").run()
 
 
 def _chart_keys(at: AppTest) -> list[str]:
+    """Element ids of all Plotly charts on the current page."""
     return [c.proto.id for c in at.get("plotly_chart")]
 
 
@@ -421,11 +427,13 @@ def copy_db(tmp_path, monkeypatch):
 
 
 def _procurement_page(at: AppTest | None = None) -> AppTest:
+    """Open the Procurement page (in a fresh app unless one is given)."""
     at = at or _run_app()
     return at.switch_page("views/procurement.py").run()
 
 
 def _explains(at: AppTest) -> list[str]:
+    """Texts of all explanation sentences (crt-explain) on the page."""
     return re.findall(r'crt-explain">([^<]*)<', _html_bodies(at))
 
 
@@ -530,11 +538,13 @@ def test_procurement_page_on_an_empty_database(temp_db) -> None:
 
 # ---------- Data page (plan Data 8.4 / 8.6) ----------
 def _data_page(at: AppTest | None = None) -> AppTest:
+    """Open the Data page (in a fresh app unless one is given)."""
     at = at or _run_app()
     return at.switch_page("views/data.py").run()
 
 
 def _overview_rows(at: AppTest) -> pd.DataFrame:
+    """The data set table of the Data page."""
     return next(d.value for d in at.dataframe if "Data set" in d.value.columns)
 
 
@@ -545,7 +555,11 @@ def test_data_page_numbers_match_the_database() -> None:
         rows = sum(conn.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
                    for t in ("prices", "weather_daily", "enso", "series_values"))
         checks = conn.execute("SELECT COUNT(*) FROM update_log").fetchone()[0]
-        newest = conn.execute("SELECT MAX(date) FROM prices").fetchone()[0]
+        # The database tile shows the newest value of any table (weather can be a day
+        # ahead of the last price), as in queries.db_summary.
+        newest = max(conn.execute(f"SELECT MAX({c}) FROM {t}").fetchone()[0] or ""
+                     for t, c in (("prices", "date"), ("weather_daily", "date"),
+                                  ("enso", "month"), ("series_values", "date")))
     at = _data_page()
     _no_errors(at)
     body = _html_bodies(at)
@@ -585,7 +599,7 @@ def test_data_references_filter_letters_and_jump() -> None:
     assert "Yahoo Finance. (2026c). <i>Cocoa futures (CC=F)</i>" in body
     assert f"{len(references.REFERENCES)} of {len(references.REFERENCES)} references" in body
     at.pills(key="crt_data_ref_type").set_value("soft").run()
-    assert "3 of " in _html_bodies(at)
+    assert "4 of " in _html_bodies(at)  # Claude, yfinance, Streamlit, scikit-learn
     assert "about one week later" in _html_bodies(at)  # delay from the catalog
 
 
@@ -603,3 +617,57 @@ def test_data_update_with_one_source_offline(copy_db, monkeypatch) -> None:
     assert '<span class="crt-sq crt-sq--fail"></span>FRED' in body
     assert body.count("No answer. The ") == 1
     assert "FRED did not answer. The app keeps working with the FRED data stored until" in body
+
+
+# ---------- Model page (R5) ----------
+def _model_page(at: AppTest | None = None) -> AppTest:
+    """Open the Model page; training needs a longer timeout."""
+    at = at or _run_app()
+    return at.switch_page("views/model.py").run(timeout=60)
+
+
+def test_model_page_runs_and_shows_all_sections() -> None:
+    from cocoa_risk import content_model as txt
+    from cocoa_risk import queries
+    from cocoa_risk import model_logic as ml
+    at = _model_page()
+    _no_errors(at)
+    body = _html_bodies(at)
+    for anchor, *_ in txt.STEPS:
+        assert f'href="#{anchor}"' in body and f'id="{anchor}"' in body
+    for title in (txt.TODAY_TITLE, txt.HOW_TITLE, txt.DETAILS_TITLE, txt.HIST_TITLE, txt.DRIVERS_TITLE,
+                  txt.TEST_TITLE, txt.FOOT_TITLE):
+        assert escape(title) in body
+    assert len(at.get("plotly_chart")) == 4
+    values = _metric_values(at)
+    r = queries.model_results()
+    assert len(values) == 4 and values[0] == f"±{r['swing']:.1f} %" and values[2] == r["level"]
+    assert escape(txt.TEST_SENTENCE.format(**ml.test_summary(r["metrics"]))) in body
+    assert "Breiman (2001)" in body and "Pedregosa et al. (2011)" in body
+
+
+def test_model_page_on_an_empty_database(temp_db) -> None:
+    from cocoa_risk import content_model as txt
+    at = _model_page()
+    _no_errors(at)
+    assert any(txt.NO_MODEL in i.value for i in at.info)
+
+
+def test_procurement_shows_the_model_hint_with_the_same_swing() -> None:
+    from cocoa_risk import content_model as txt
+    from cocoa_risk import queries
+    at = _procurement_page()
+    _no_errors(at)
+    body = _html_bodies(at)
+    assert txt.PROC_TITLE in body
+    assert f"±{queries.model_results()['swing']:.1f} %" in body
+
+
+def test_model_retrain_button_trains_again() -> None:
+    from cocoa_risk import content_model as txt
+    at = _model_page()
+    assert "RandomForestRegressor" not in _html_bodies(at)  # readable name, not the class
+    assert "Random forest regressor (scikit-learn" in _html_bodies(at)
+    at.button(key="crt_model_retrain").click().run(timeout=60)
+    _no_errors(at)
+    assert [t.value for t in at.toast] == [txt.RETRAINED]

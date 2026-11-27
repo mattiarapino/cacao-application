@@ -1,4 +1,7 @@
-"""Tests for the FRED loader (cocoa_risk/sources/fred.py), step 2. Run without internet."""
+"""Tests for the FRED loader (cocoa_risk/sources/fred.py), step 2. Run without internet.
+
+Written with the help of Claude (Anthropic), see docs/ai_log.md.
+"""
 from datetime import date
 
 from cocoa_risk import catalog, db

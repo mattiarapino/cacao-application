@@ -99,16 +99,19 @@ def _changes() -> pd.DataFrame:
 
 @st.cache_data(show_spinner=False)
 def _corr(start: date | None, end: date, basis: str) -> pd.DataFrame:
+    """Correlation of every series with cocoa in the period (one row per series)."""
     return cl.correlations_with_cocoa(queries.compare_monthly(), start, end, basis, CZ)
 
 
 @st.cache_data(show_spinner=False)
 def _pair(start: date | None, end: date):
+    """Strongest pair among the other series, or None (used as a cross-check in the result box)."""
     return cl.strongest_pair(queries.compare_monthly(), start, end, CZ)
 
 
 # ---------- 1. Head ----------
 def render_head() -> None:
+    """Kicker, title and one sentence (R1, R3-S8)."""
     ui.page_head(txt.KICKER, txt.TITLE, txt.INTRO)
 
 
@@ -138,7 +141,9 @@ def render_settings(last_day: date) -> dict:
         indexed = [s for s in wide.columns if s not in CZ] if mode == "index" else []
         table = cl.export_table(shown, list(wide.columns), {s: _label(s) for s in wide.columns},
                                 indexed, base)
-        with st.container(width="stretch", horizontal_alignment="right"):
+        # Own label + same height as the other controls, so the button lines up with them.
+        with st.container(key="crt-compare-export", gap=None):
+            st.html(f'<p class="crt-setlabel">{escape(txt.DOWNLOAD_LABEL)}</p>')
             st.download_button(txt.DOWNLOAD, table.to_csv(index=False).encode("utf-8"),
                                file_name=f"cocoa_compare_{end.isoformat()}.csv", mime="text/csv",
                                icon=":material/download:", key="crt-compare-csv",
@@ -158,17 +163,20 @@ def _on_pick(category: str) -> None:
 
 
 def _on_remove(sid: str) -> None:
+    """× on a place: drop the series; the others keep their colour."""
     chosen, slots = cl.remove(st.session_state[SERIES_KEY], st.session_state[SLOTS_KEY], sid)
     st.session_state[SERIES_KEY], st.session_state[SLOTS_KEY] = chosen, slots
     st.session_state[WARN_KEY] = False
 
 
 def _on_clear() -> None:
+    """"Clear all": only cocoa is left."""
     st.session_state[SERIES_KEY], st.session_state[SLOTS_KEY] = [], {}
     st.session_state[WARN_KEY] = False
 
 
 def _pick_label(sid: str) -> str:
+    """Short name on a pick button; "±" marks a series that can be negative."""
     return INFO[sid]["short"] + (" ±" if sid in CZ else "")
 
 
@@ -217,6 +225,7 @@ def _hover(sid: str, raw: pd.Series, indexed: bool) -> tuple[np.ndarray | None, 
     """customdata and hovertemplate: index value plus the value in its unit."""
     unit = INFO[sid]["unit"]
     name = INFO[sid]["short"]
+    # Prices in the thousands need no decimals, FX rates around 1 need two.
     d = ",.0f" if raw.abs().median() >= 100 else ",.2f"
     if indexed:
         return raw.to_numpy(), f"{name} %{{y:.0f}} (%{{customdata:{d}}} {unit})<extra></extra>"
@@ -243,7 +252,8 @@ def _main_figure(s: dict) -> go.Figure:
     top_h, strip_h, gap = 340, 96, 40
     plot_h = top_h + len(strips) * (strip_h + gap)
     fig = go.Figure()
-    y = 1.0
+    # Vertical domains (0 = bottom, 1 = top) in pixels / total height: the index panel
+    # on top, then one strip per zero-crossing series, each after a fixed gap.
     domains = [(1 - top_h / plot_h, 1.0)]
     y = domains[0][0]
     for _ in strips:
@@ -324,6 +334,7 @@ def _legend(s: dict) -> str:
 
 @ui.safe_section
 def render_main_chart(s: dict) -> None:
+    """Chart 3: series picker, legend and the chart in the chosen display (R3-S9)."""
     with ui.section(txt.MAIN_TITLE, txt.MAIN_TEXT, "compare-main"):
         render_picker()
         st.html('<hr class="crt-rule">')
@@ -351,11 +362,16 @@ def render_main_chart(s: dict) -> None:
 
 # ---------- 4. Episodes ----------
 def _complete_months() -> pd.DatetimeIndex:
+    """Months with a complete cocoa mean; episodes may only start and end on these."""
     return queries.compare_monthly()[cl.COCOA].dropna().index
 
 
 @st.fragment
 def render_episodes(period_start: date | None) -> None:
+    """Fixed price episodes: how much each series moved while cocoa rose or fell (decision C5).
+
+    Runs as a fragment, so switching the episode only reruns this section.
+    """
     try:
         with ui.section(txt.EPI_TITLE, txt.EPI_TEXT, "compare-epi"):
             months = _complete_months()
@@ -417,6 +433,7 @@ def _num(v: float) -> str:
 
 
 def _episode_figure(table: pd.DataFrame) -> go.Figure:
+    """Horizontal bars of the change in % per series, cocoa highlighted in Vinho."""
     names = [INFO[s]["name"] for s in table["series_id"]]
     colors = [P["vinho"] if s == cl.COCOA else C["minor"] for s in table["series_id"]]
     fig = go.Figure(go.Bar(
@@ -517,6 +534,8 @@ def render_correlation(s: dict) -> str | None:
             st.html(f'<div class="crt-verdict"><p class="crt-settings__title">'
                     f'{escape(txt.RESULT_LABEL)}</p><p class="crt-verdict__big">{v["count"]} of '
                     f'{v["total"]}</p><p class="crt-verdict__text">{_bold(text)}</p>{check}</div>')
+            # Levels always "correlate" through common trends, so only changes can show a link;
+            # if most series are in the no-link band, the page says so instead.
             no_link = basis != "changes" or v["count"] * 2 > v["total"]
             with st.container(key="crt-means"):
                 st.html(f'<p class="crt-means__title">{escape(txt.MEANS_TITLE)}</p>'
@@ -531,6 +550,7 @@ def render_correlation(s: dict) -> str | None:
 
 # ---------- 6. Detail ----------
 def _scatter_figure(pairs: pd.DataFrame, sid: str, r: float) -> go.Figure:
+    """One dot per month (change of the series vs. change of cocoa) with a least-squares line."""
     unit = INFO[sid]["unit"] if sid in CZ else "%"
     fig = go.Figure(go.Scatter(
         x=pairs["x"], y=pairs["y"], mode="markers",
@@ -555,6 +575,7 @@ def _scatter_figure(pairs: pd.DataFrame, sid: str, r: float) -> go.Figure:
 
 
 def _rolling_figure(roll: pd.Series, start: date | None, end: date) -> go.Figure:
+    """Rolling correlation over time; the chosen period is shaded so it can be found again."""
     fig = go.Figure(go.Scatter(x=roll.index, y=roll, mode="lines",
                                line={"color": P["verde"], "width": 1.6},
                                hovertemplate="%{x|%b %Y}: r = %{y:+.2f}<extra></extra>"))
@@ -571,6 +592,12 @@ def _rolling_figure(roll: pd.Series, start: date | None, end: date) -> go.Figure
 
 @st.fragment
 def render_detail(s: dict, rows: pd.DataFrame | None) -> None:
+    """Detail for one series: scatter and rolling correlation, with an optional lag (R3-S9).
+
+    Args:
+        s: Settings from render_settings.
+        rows: Correlations on monthly changes; the strongest one is the default series.
+    """
     try:
         with ui.section(txt.DETAIL_TITLE, txt.DETAIL_TEXT, "compare-detail"):
             chg = _changes()
@@ -615,6 +642,7 @@ def render_detail(s: dict, rows: pd.DataFrame | None) -> None:
 
 # ---------- 7. Good to know ----------
 def render_know() -> None:
+    """Closing note with a link to the Data page."""
     with ui.section(txt.KNOW_TITLE, txt.KNOW_TEXT, "compare-know", boxed=False):
         st.page_link(txt.DATA_PAGE, label=txt.DATA_LINK, icon=":material/arrow_forward:")
 
@@ -636,6 +664,7 @@ def main() -> None:
         st.session_state[DETAIL_KEY] = clicked
     elif not clicked:
         st.session_state[DETAIL_CLICK_KEY] = None
+    # The detail always works on changes, whatever basis the list above shows.
     rows = _corr(s["start"], s["end"], "changes")
     render_detail(s, rows)
     render_know()

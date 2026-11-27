@@ -318,7 +318,7 @@ def _heat_figure(heat: dict, view: str, currency: str) -> go.Figure:
         cells.append([])
         hover.append([])
         for m, v in enumerate(row, start=1):
-            mark = "*" if partial == (y, m) else ""
+            mark = "*" if partial == (y, m) else ""  # the running month is not complete yet
             cells[-1].append("" if np.isnan(v) else fmt_cell(v) + mark)
             label = f"{pl.MONTHS[m - 1]} {y}"
             if np.isnan(v):
@@ -336,6 +336,7 @@ def _heat_figure(heat: dict, view: str, currency: str) -> go.Figure:
                       for m, v, n in zip(pl.MONTHS, heat["avg"], heat["counts"])])
     if view == "change":
         scale = [[0, C["second"]], [0.5, P["white"]], [1, C["main"]]]
+        # Fixed scale ±20 %, so a single extreme month (2024) does not wash out all other colours.
         zkw = {"zmin": -20, "zmax": 20, "zmid": 0}
     else:
         scale = [[0, P["white"]], [1, C["main"]]]

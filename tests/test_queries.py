@@ -1,4 +1,7 @@
-"""Tests for the read functions (cocoa_risk/queries.py), step 7. Small made-up data, no internet."""
+"""Tests for the read functions (cocoa_risk/queries.py), step 7. Small made-up data, no internet.
+
+Written with the help of Claude (Anthropic), see docs/ai_log.md.
+"""
 from datetime import date
 
 import numpy as np

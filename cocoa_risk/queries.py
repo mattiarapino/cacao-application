@@ -39,6 +39,7 @@ def clear_cache() -> None:
 
 
 def _to_dates(df: pd.DataFrame, column: str = "date") -> pd.DataFrame:
+    """SQLite stores dates as ISO text; turn the column into datetimes (in place)."""
     df[column] = pd.to_datetime(df[column])
     return df
 
@@ -566,3 +567,22 @@ def purchases() -> pd.DataFrame:
     df = db.read("SELECT id, purchase_date, quantity_t, price_usd_t, note FROM purchases "
                  "ORDER BY purchase_date DESC, id DESC")
     return _to_dates(df, "purchase_date")
+
+
+# ---------- Model page and Procurement hint (R5) ----------
+@st.cache_data(show_spinner=False)
+def model_results() -> dict:
+    """Train and test the own model once per data state (cocoa_risk/model_logic.py).
+
+    Takes about 10 s; the result stays cached until the next update clears the cache
+    (clear_cache), so the model is retrained automatically on new data (R5-S7).
+    Returns {} if there is too little data.
+    """
+    from cocoa_risk import model_logic  # imported here: scikit-learn loads only when needed
+
+    rain = db.read("SELECT w.date, p.country, AVG(w.precip_mm) AS precip_mm FROM weather_daily w "
+                   "JOIN weather_points p USING (point_id) GROUP BY w.date, p.country ORDER BY w.date")
+    inputs = model_logic.Inputs(
+        prices=price(), rain=_to_dates(rain), enso=enso()[["month", "roni"]],
+        cftc=_one_series("cftc_net_noncomm"), fx=fx_chf_per_usd(), gscpi=_one_series("gscpi"))
+    return model_logic.run(inputs)

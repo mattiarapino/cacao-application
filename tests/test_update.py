@@ -1,4 +1,7 @@
-"""Tests for the update of all sources (cocoa_risk/update.py), step 6. Run without internet."""
+"""Tests for the update of all sources (cocoa_risk/update.py), step 6. Run without internet.
+
+Written with the help of Claude (Anthropic), see docs/ai_log.md.
+"""
 from datetime import date, timedelta
 
 import pandas as pd

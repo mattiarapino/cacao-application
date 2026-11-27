@@ -1,6 +1,8 @@
 """Unit tests for cocoa_risk/price_logic.py: every number of the Price page, checked by hand.
 
 Small example tables with values that can be recalculated on paper (plan Price 8.1).
+
+Written with the help of Claude (Anthropic), see docs/ai_log.md.
 """
 import math
 from datetime import date
@@ -13,6 +15,7 @@ from cocoa_risk import price_logic as pl
 
 
 def _prices(closes, start="2026-01-05", rolls=()):
+    """Price table on business days; `rolls` are the row numbers flagged as roll jumps."""
     days = pd.bdate_range(start, periods=len(closes))
     return pd.DataFrame({"date": days, "close": [float(c) for c in closes],
                          "is_roll_jump": [1 if i in rolls else 0 for i in range(len(closes))]})
@@ -131,6 +134,7 @@ def test_volatility_too_short_is_empty():
 
 # ---------- monthly table ----------
 def _two_years():
+    """Two years of daily prices that are constant within each month."""
     days = pd.bdate_range("2024-01-01", "2025-12-31")
     # Constant price per month: 100 in Jan 2024, +1 every month.
     close = [100.0 + (d.year - 2024) * 12 + d.month - 1 for d in days]
@@ -166,6 +170,7 @@ def test_heatmap_years_at_least_five():
 
 # ---------- cross-check ----------
 def _xc():
+    """24 months of CC=F vs. IMF with known differences."""
     months = pd.date_range("2014-07-01", periods=24, freq="MS")
     diff = [5.0, -20.0] + [2.0, -4.0, 12.0, 1.0] * 5 + [3.0, -1.0]
     imf = [1000.0] * 24

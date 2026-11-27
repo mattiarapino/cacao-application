@@ -17,6 +17,7 @@ CAT = ("coffee", "sugar", "brent", "palm")
 
 
 def _monthly(n=36, **cols):
+    """Made-up monthly table: one column per keyword, n months from Jan 2020."""
     idx = pd.date_range("2020-01-01", periods=n, freq="MS")
     return pd.DataFrame({k: list(v) for k, v in cols.items()}, index=idx)
 

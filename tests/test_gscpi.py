@@ -1,4 +1,7 @@
-"""Tests for the GSCPI loader (cocoa_risk/sources/gscpi.py), step 10. Uses the file saved in step 0."""
+"""Tests for the GSCPI loader (cocoa_risk/sources/gscpi.py), step 10. Uses the file saved in step 0.
+
+Written with the help of Claude (Anthropic), see docs/ai_log.md.
+"""
 from datetime import date
 from pathlib import Path
 

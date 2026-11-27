@@ -70,6 +70,7 @@ FRED_IDS = {
 
 
 def check_fred(series_id: str, label: str) -> None:
+    """Download one FRED series as CSV, save the head as a test fixture, report its range."""
     text = get("https://fred.stlouisfed.org/graph/fredgraph.csv", id=series_id).text
     (FIXTURES / f"fred_{series_id}.csv").write_text("\n".join(text.splitlines()[:40]) + "\n")
     df = pd.read_csv(io.StringIO(text))
@@ -82,6 +83,7 @@ def check_fred(series_id: str, label: str) -> None:
 
 # ---------- yfinance ----------
 def check_yahoo(ticker: str, label: str) -> None:
+    """Load the daily history of a ticker through yfinance and save the first rows as a fixture."""
     import yfinance as yf
 
     hist = yf.Ticker(ticker).history(start="2000-01-01", interval="1d", auto_adjust=False)
@@ -103,6 +105,7 @@ POINTS = {  # name: (lat, lon)
 
 
 def check_open_meteo() -> None:
+    """Ask Open-Meteo for the last 60 days at all weather points in one request."""
     lats = ",".join(str(p[0]) for p in POINTS.values())
     lons = ",".join(str(p[1]) for p in POINTS.values())
     start = (TODAY - timedelta(days=60)).isoformat()
@@ -148,6 +151,7 @@ def check_soil_moisture() -> None:
 
 # ---------- NOAA RONI ----------
 def check_roni() -> None:
+    """Read NOAA's RONI text file and keep its first and last lines as a fixture."""
     text = get("https://www.cpc.ncep.noaa.gov/data/indices/RONI.ascii.txt").text
     lines = text.strip().splitlines()
     (FIXTURES / "noaa_roni.txt").write_text("\n".join(lines[:5] + lines[-10:]) + "\n")
@@ -158,6 +162,7 @@ def check_roni() -> None:
 
 # ---------- CFTC (round 2) ----------
 def check_cftc() -> None:
+    """Query the CFTC Socrata API for the cocoa contract (code 073732)."""
     rows = get("https://publicreporting.cftc.gov/resource/6dca-aqww.json",
                **{"cftc_contract_market_code": "073732",
                   "$order": "report_date_as_yyyy_mm_dd DESC", "$limit": "2000"}).json()
@@ -171,6 +176,7 @@ def check_cftc() -> None:
 
 # ---------- NY Fed GSCPI (round 2) ----------
 def check_gscpi() -> None:
+    """Download the GSCPI Excel file of the NY Fed and list its sheets."""
     url = ("https://www.newyorkfed.org/medialibrary/research/interactives/gscpi/"
            "downloads/gscpi_data.xlsx")
     content = get(url).content

@@ -1,4 +1,7 @@
-"""App frame shown on every page: CSS, header, sidebar navigation, footer."""
+"""App frame shown on every page: CSS, header, sidebar navigation, footer.
+
+Written with the help of Claude (Anthropic), see docs/ai_log.md.
+"""
 import base64
 from html import escape
 from zoneinfo import ZoneInfo

@@ -38,6 +38,7 @@ def topic_of(category: str) -> str:
 
 
 def _month_end(day: date) -> date:
+    """Last day of the month of `day` (a monthly value is complete only then)."""
     return (pd.Timestamp(day) + pd.offsets.MonthEnd(0)).date()
 
 
@@ -71,6 +72,7 @@ def freshness_status(freq: str, lag_days: int, last_date: date | None,
 
 
 def _part_of_month(day: date) -> str:
+    """"early" / "mid" / "late" for days 1–10 / 11–20 / 21–31."""
     return "early" if day.day <= 10 else "mid" if day.day <= 20 else "late"
 
 
@@ -185,6 +187,7 @@ def overview_table(overview: pd.DataFrame, search: str = "", provider: str | Non
         o = o[hay.apply(lambda h: all(w in h for w in words))]
 
     def fmt(d, code):
+        """Monthly series show the month, all others the exact day."""
         if d is None or pd.isna(d):
             return "–"
         return fmt_month(d) if code == "M" else fmt_day(d)

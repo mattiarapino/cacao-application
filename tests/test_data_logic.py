@@ -30,6 +30,7 @@ def test_next_expected() -> None:
 
 
 def _overview() -> pd.DataFrame:
+    """Overview table like queries.data_overview, built from the catalog."""
     return pd.DataFrame([{"series_id": s.series_id, "name": s.name, "source": s.provider,
                           "unit": s.unit, "category": s.category, "freq_code": s.frequency,
                           "frequency": "monthly" if s.frequency == "M" else "trading day",
@@ -39,6 +40,7 @@ def _overview() -> pd.DataFrame:
 
 
 def _results(fail: str | None = None, rows: int = 2) -> list[UpdateResult]:
+    """One update result per series; the provider `fail` is offline."""
     return [UpdateResult(s.series_id, s.name, "offline" if s.provider == fail else "ok",
                          0 if s.provider == fail else rows, "") for s in catalog.SERIES]
 
@@ -79,7 +81,7 @@ def test_overview_table_search_filters_and_formats() -> None:
 
 def test_page_usage_counts_only_given_pages() -> None:
     usage = dl.page_usage(catalog.SERIES_PAGES, ["home", "compare", "model"])
-    assert usage == {"home": 4, "compare": 14, "model": 0}
+    assert usage == {"home": 4, "compare": 14, "model": 6}
     pages = {i.get("url_path", "home") for i in config.NAV_ITEMS} | {"model"}
     assert all(set(p) <= pages for p in catalog.SERIES_PAGES.values())
     assert set(catalog.SERIES_PAGES) == set(catalog.SERIES_BY_ID)

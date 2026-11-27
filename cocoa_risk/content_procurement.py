@@ -145,10 +145,10 @@ TABLE_NOTE: str = ("“Paid vs. today”: what you paid more (+) or less (−) t
 DELETE: str = "Delete selected ({n})"
 DELETE_ASK: str = "Delete {n} {purchases}? This cannot be undone."
 DELETED: str = "{n} {purchases} deleted."
-SIGNAL_LATER: str = "The comparison with the model signal follows with the Model page."
 
 # ---------- Foot ----------
 FOOT_LIMIT: str = ("Decision aid, not a guarantee. Scenarios and replays use past data and do "
-                   "not forecast the price.")
+                   "not predict where the price goes; the own model only estimates how "
+                   "strongly it may move.")
 DATA_PAGE: str = "views/data.py"
 DATA_LINK: str = "All sources and limits"

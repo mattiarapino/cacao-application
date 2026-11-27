@@ -1,4 +1,7 @@
-"""Tests for the NOAA RONI loader (cocoa_risk/sources/noaa.py), step 5. Run without internet."""
+"""Tests for the NOAA RONI loader (cocoa_risk/sources/noaa.py), step 5. Run without internet.
+
+Written with the help of Claude (Anthropic), see docs/ai_log.md.
+"""
 from cocoa_risk import db
 from cocoa_risk.sources import noaa
 

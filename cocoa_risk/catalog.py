@@ -30,7 +30,7 @@ class Series:
         reason: Why the series is in the app (R2-S8).
         start: First date that is loaded on the initial build (YYYY-MM-DD).
         publication_lag_days: How many days after the period the value is published.
-            Kept for the later ML model, so it never uses values from the future.
+            Used for the freshness status and the limits text on the Data page.
     """
 
     series_id: str
@@ -127,18 +127,18 @@ PROVIDER_ACCESS: dict[str, str] = {
 }
 
 # Which pages read each series (url_path of config.NAV_ITEMS, "home" for the Overview).
-# The Data page lists all of them and is not counted. Pages that are not built yet
-# are shown in grey on the Data page.
+# The Data page lists all of them and is not counted. A page missing from the
+# navigation would be shown in grey on the Data page.
 SERIES_PAGES: dict[str, tuple[str, ...]] = {
-    "cocoa_close": ("home", "price", "supply", "compare", "procurement"),
-    "weather": ("home", "supply", "compare", "procurement"),
-    "roni": ("home", "supply", "compare", "procurement"),
+    "cocoa_close": ("home", "price", "supply", "compare", "model", "procurement"),
+    "weather": ("home", "supply", "compare", "model", "procurement"),
+    "roni": ("home", "supply", "compare", "model", "procurement"),
     "imf_cocoa": ("price",),
-    "fx_chf_per_usd": ("home", "price", "compare", "procurement"),
+    "fx_chf_per_usd": ("home", "price", "compare", "model", "procurement"),
     "brent": ("compare",), "sugar": ("compare",), "coffee": ("compare",),
     "palm_oil": ("compare",), "fx_usd_per_eur": ("compare",), "fx_usd_per_gbp": ("compare",),
-    "lindt": ("compare",), "barry_callebaut": ("compare",), "cftc_net_noncomm": ("compare",),
-    "gscpi": ("compare",),
+    "lindt": ("compare",), "barry_callebaut": ("compare",), "cftc_net_noncomm": ("compare", "model"),
+    "gscpi": ("compare", "model"),
 }
 
 

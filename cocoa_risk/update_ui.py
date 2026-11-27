@@ -30,6 +30,7 @@ def run_update() -> list[update.UpdateResult]:
         bar = st.progress(0.0)
 
         def show(done: int, total: int, result: update.UpdateResult) -> None:
+            """Progress callback for update.update_all: move the bar, print one line."""
             bar.progress(done / total, text=f"{done} of {total}: {result.name}")
             st.write(f"{STATUS_ICON[result.status]} {result.name}: {result.message}")
 

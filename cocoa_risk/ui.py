@@ -157,6 +157,7 @@ def safe_section(func: Callable[..., Any]) -> Callable[..., Any]:
     """
     @functools.wraps(func)
     def wrapper(*args: Any, **kwargs: Any) -> Any:
+        """Run the section; on any error log it and show a short message instead."""
         try:
             return func(*args, **kwargs)
         except Exception:  # noqa: BLE001 - every section error is shown, the page goes on

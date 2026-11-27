@@ -23,6 +23,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from cocoa_risk import charts, config, db, queries, state, ui
+from cocoa_risk import content_model as mtxt
 from cocoa_risk import content_procurement as txt
 from cocoa_risk import formatting as fmt
 from cocoa_risk import price_logic
@@ -66,22 +67,26 @@ def _money_range(lo: float, hi: float, cur: str) -> str:
 
 
 def _plural(n: int, word: str) -> str:
+    """"purchase" / "purchases" depending on n."""
     return word if n == 1 else word + "s"
 
 
 # ---------- Cached helpers (simple parameters only) ----------
 @st.cache_data(show_spinner=False)
 def _moves(days: int) -> pd.Series:
+    """All historical price changes over `days` trading days, in % (basis of the ranges)."""
     return pl.historical_moves(queries.price()["close"], days)
 
 
 @st.cache_data(show_spinner=False)
 def _fx_moves() -> pd.Series:
+    """Historical 3-month changes of USD/CHF in %, for the help line under the heatmap."""
     return pl.historical_moves(queries.fx_chf_per_usd(), pl.HORIZONS[3])
 
 
 @st.cache_data(show_spinner=False)
 def _replay(months: int) -> tuple[dict, str, str]:
+    """Strategy replay over all start months, plus the first and last month as text."""
     monthly = pl.monthly_means(queries.price())
     if monthly.empty:
         return {}, "", ""
@@ -91,17 +96,20 @@ def _replay(months: int) -> tuple[dict, str, str]:
 
 # ---------- 1. Head ----------
 def render_head() -> None:
+    """Kicker, title, one sentence and the row of 4 steps (R1)."""
     ui.page_head(txt.KICKER, txt.TITLE, txt.INTRO)
     ui.step_row(txt.STEPS)
 
 
 # ---------- 2. Settings ----------
 def _qty_changed() -> None:
+    """Typed quantity: highlight the matching quick pick, or none."""
     qty = st.session_state[QTY_KEY]
     st.session_state[PICK_KEY] = qty if qty in txt.QTY_PICKS else None
 
 
 def _pick_changed() -> None:
+    """Quick pick clicked: copy it into the number field (clicking it again unselects it)."""
     if st.session_state[PICK_KEY] is not None:
         st.session_state[QTY_KEY] = st.session_state[PICK_KEY]
 
@@ -139,6 +147,7 @@ def _rate(m: dict, cur: str) -> float | None:
 
 # ---------- 3. Key figures ----------
 def render_kpis(s: dict, m: dict) -> None:
+    """Four key figures: price, USD/CHF, cost of the quantity and its 90 % range in 3 months."""
     cur, q = s["cur"], s["q"]
     rate = _rate(m, cur)
     if rate is None:
@@ -165,9 +174,38 @@ def render_kpis(s: dict, m: dict) -> None:
     ui.metric_row(metrics, key="proc")
 
 
+# ---------- Model hint (R5 output used for the purchase decision) ----------
+@ui.safe_section
+def render_model_hint(s: dict, m: dict) -> None:
+    """Short box with the own model's forecast swing, applied to the chosen quantity."""
+    rate = _rate(m, s["cur"])
+    if rate is None or not s["q"]:
+        return
+    with st.spinner(mtxt.TRAINING):
+        r = queries.model_results()
+    if not r:
+        return
+    with ui.section(mtxt.PROC_TITLE, mtxt.PROC_TEXT, "proc-model"):
+        total = pl.cost(s["q"], m["price"], rate)
+        sw = r["swing"] / 100
+        text = mtxt.PROC_SENTENCE.format(
+            swing=f"{r['swing']:.1f} %", level=r["level"].lower(), q=fmt.fmt_int(s["q"]),
+            lo=_money(total * (1 - sw), s["cur"]), hi=_money(total * (1 + sw), s["cur"]))
+        st.html(f'<p class="crt-intro">{escape(text)} '
+                f'{escape(mtxt.LEVEL_SENTENCE[r["level"]])}</p>')
+        st.page_link("views/model.py", label=mtxt.PROC_LINK, icon=":material/arrow_forward:")
+        ui.limit_note(mtxt.TODAY_LIMIT)
+
+
 # ---------- 4. Step 1: scenario ----------
 def _scenario_figure(q: float, price: float, rate: float, cur: str, change: int,
                      hist: pd.DataFrame, stats: dict, h_label: str) -> go.Figure:
+    """Top: cost as a function of the price change. Bottom: how often each change happened.
+
+    Both panels share the x axis (change in %), so the slider value, the cost line and
+    the historical frequency can be read on one vertical line. The shaded band is the
+    middle 90 % of the past moves.
+    """
     fig = charts.two_panels(200, 170)
     base = pl.cost(q, price, rate) / 1e6
     xs = np.arange(-50, 51)
@@ -190,6 +228,7 @@ def _scenario_figure(q: float, price: float, rate: float, cur: str, change: int,
             text=[f"<b>{_money((after - base) * 1e6, cur, signed=True)}</b>"],
             textposition="top center" if change > 0 else "bottom center",
             marker={"symbol": "square", "size": 11, "color": P["vinho"]}), row=1, col=1)
+    # Bars at least as extreme as the chosen change (same direction) are highlighted.
     tail = [(c >= change if change > 0 else c <= change) if change else False
             for c in hist["center"]]
     fig.add_trace(go.Bar(x=hist["center"], y=hist["share"], width=4.4,
@@ -221,10 +260,16 @@ def _scenario_figure(q: float, price: float, rate: float, cur: str, change: int,
 
 
 def render_scenario(s: dict, m: dict) -> None:
+    """Step 1: what if the price rises or falls by x %, and how often did that happen (R4-S4).
+
+    Called inside the fragment render_scenario_and_fx, so it has its own error guard.
+    """
     try:
         ui.anchor("crt-proc-scenario")
         with ui.section(txt.SC_TITLE, txt.SC_TEXT, "proc-scenario"):
-            if CHANGE_PENDING in st.session_state:  # a heatmap cell was clicked
+            # A widget's value cannot be changed after it was drawn in this run, so a
+            # heatmap click is parked in CHANGE_PENDING and applied here, before the slider.
+            if CHANGE_PENDING in st.session_state:
                 st.session_state[CHANGE_KEY] = st.session_state.pop(CHANGE_PENDING)
             st.session_state.setdefault(CHANGE_KEY, 20)
             st.session_state.setdefault(HORIZON_KEY, 3)
@@ -276,6 +321,7 @@ def render_scenario(s: dict, m: dict) -> None:
 
 # ---------- 5. Step 2: price and franc ----------
 def _fx_figure(grid: pd.DataFrame, selected: tuple[int, int] | None) -> go.Figure:
+    """Cost in CHF m for price change x USD/CHF change; colour = difference to today."""
     base = grid.loc[0, 0]
     rel = (grid / base - 1) * 100
     xs = [f"{_signed(p)} %" if p else "±0 %" for p in grid.columns]
@@ -312,6 +358,7 @@ def _fx_figure(grid: pd.DataFrame, selected: tuple[int, int] | None) -> go.Figur
 
 
 def render_fx(s: dict, m: dict) -> None:
+    """Step 2: price and franc together; a click on a cell sets the slider of step 1 (R4-S4)."""
     try:
         ui.anchor("crt-proc-currency")
         with ui.section(txt.FX_TITLE, txt.FX_TEXT, "proc-fx"):
@@ -363,6 +410,7 @@ def render_scenario_and_fx(s: dict, m: dict) -> None:
 
 # ---------- 6. Step 3: strategy replay ----------
 def _strategy_figure(r: dict, months: int) -> go.Figure:
+    """Range plot per strategy: 90 % whisker, middle 50 % box, median square, worst case diamond."""
     names = [txt.ST_ROWS[k][0].format(m=months) for k in pl.STRATEGIES]
     lo = min(r[k]["p5"] for k in pl.STRATEGIES)
     hi = max(r[k]["p95"] for k in pl.STRATEGIES)
@@ -384,6 +432,7 @@ def _strategy_figure(r: dict, months: int) -> go.Figure:
                            f"{_signed(v['p5'], 1)} to {_signed(v['p95'], 1)} %<extra></extra>")))
         if k != "today":
             worst = v["worst"]
+            # An extreme worst case would squash the boxes; it is pinned to the edge with an arrow.
             inside = worst <= x_max
             fig.add_trace(go.Scatter(
                 x=[worst if inside else x_max], y=[i], mode="markers+text" if not inside else "markers",
@@ -402,6 +451,7 @@ def _strategy_figure(r: dict, months: int) -> go.Figure:
 
 @st.fragment
 def render_strategy(s: dict, m: dict) -> None:
+    """Step 3: buy today, wait, or spread over m months, replayed on every start month since 2000."""
     try:
         ui.anchor("crt-proc-strategy")
         with ui.section(txt.ST_TITLE, txt.ST_TEXT, "proc-strategy"):
@@ -482,6 +532,7 @@ def _save(m: dict) -> None:
 
 
 def render_form(m: dict) -> None:
+    """Form for a new purchase; st.form sends all fields at once, so typing causes no reruns."""
     default_day = m["price_day"]
     with st.form(FORM_KEY, clear_on_submit=False, border=False):
         with st.container(horizontal=True, gap="small", vertical_alignment="bottom",
@@ -506,6 +557,10 @@ def render_form(m: dict) -> None:
 
 def _buys_figure(prices: pd.DataFrame, summary: dict | None, highlight: list, cur: str,
                  first_buy: pd.Timestamp | None) -> go.Figure:
+    """Price line with the saved purchases as diamonds (size by quantity) and their average.
+
+    Shows at least the last year, or from 3 months before the first purchase.
+    """
     end = prices["date"].max()
     start = min(end - pd.DateOffset(years=1),
                 (first_buy - pd.DateOffset(months=3)) if first_buy is not None else end)
@@ -544,8 +599,10 @@ def _buys_figure(prices: pd.DataFrame, summary: dict | None, highlight: list, cu
 
 
 def _confirm_delete(ids: list[int]) -> None:
+    """Ask before deleting the selected purchases (modal dialog)."""
     @st.dialog("Delete purchases")
     def dialog() -> None:
+        """Body of the dialog; defined inside so it can use ids."""
         n = len(ids)
         st.write(txt.DELETE_ASK.format(n=n, purchases=_plural(n, "purchase")))
         with st.container(horizontal=True):
@@ -562,6 +619,7 @@ def _confirm_delete(ids: list[int]) -> None:
 
 @ui.safe_section
 def render_record(s: dict, m: dict) -> None:
+    """Step 4: record, show and delete own purchase decisions, stored in SQLite (R4-S5, R2-S4)."""
     ui.anchor("crt-proc-record")
     with ui.section(txt.REC_TITLE, txt.REC_TEXT, "proc-record"):
         with st.container(key="crt-proc-form"):
@@ -621,17 +679,19 @@ def render_record(s: dict, m: dict) -> None:
         if st.button(txt.DELETE.format(n=len(sel_ids)), disabled=not sel_ids,
                      key="crt_proc_delete", icon=":material/delete:"):
             _confirm_delete(sel_ids)
-        st.html(f'<p class="crt-source">{escape(txt.TABLE_NOTE)} {escape(txt.SIGNAL_LATER)}</p>')
+        st.html(f'<p class="crt-source">{escape(txt.TABLE_NOTE)}</p>')
         ui.source_line(["yahoo_ccf", "fred_dexszus", "open_meteo", "noaa_roni"])
 
 
 # ---------- 8. Foot ----------
 def render_foot() -> None:
+    """Limit of the page and a link to the Data page (R1-S2)."""
     ui.limit_note(txt.FOOT_LIMIT)
     st.page_link(txt.DATA_PAGE, label=txt.DATA_LINK, icon=":material/arrow_forward:")
 
 
 def main() -> None:
+    """Build the page in mockup order."""
     render_head()
     m = _market()
     if m is None:
@@ -639,6 +699,7 @@ def main() -> None:
         return
     s = render_settings()
     render_kpis(s, m)
+    render_model_hint(s, m)
     render_scenario_and_fx(s, m)
     render_strategy(s, m)
     render_record(s, m)

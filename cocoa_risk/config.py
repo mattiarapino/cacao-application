@@ -1,4 +1,7 @@
-"""Central settings of the app: title, subtitle, colour palette, navigation and paths."""
+"""Central settings of the app: title, subtitle, colour palette, navigation and paths.
+
+Written with the help of Claude (Anthropic), see docs/ai_log.md.
+"""
 import os
 from pathlib import Path
 
@@ -64,6 +67,8 @@ NAV_ITEMS: list[dict[str, str]] = [
      "url_path": "supply"},
     {"file": "views/compare.py", "title": "Compare", "icon": ":material/compare_arrows:",
      "url_path": "compare"},
+    {"file": "views/model.py", "title": "Risk forecast", "icon": ":material/model_training:",
+     "url_path": "model"},
     {"file": "views/procurement.py", "title": "Procurement", "icon": ":material/shopping_cart:",
      "url_path": "procurement"},
     {"file": "views/data.py", "title": "Data", "icon": ":material/database:", "url_path": "data"},

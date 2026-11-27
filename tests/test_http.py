@@ -1,4 +1,7 @@
-"""Tests for the shared download helper (cocoa_risk/sources/http.py). Run without internet."""
+"""Tests for the shared download helper (cocoa_risk/sources/http.py). Run without internet.
+
+Written with the help of Claude (Anthropic), see docs/ai_log.md.
+"""
 import pytest
 import requests
 

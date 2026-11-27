@@ -82,6 +82,7 @@ def shared_segmented(name: str, options: Sequence[str], page: str, *, label: str
     st.session_state[w_key] = current  # copy the stored value into the widget
 
     def _write_back() -> None:
+        """on_change: copy the widget value into the permanent key."""
         chosen = st.session_state.get(w_key)
         if chosen is None:  # the user clicked the active option again: keep it
             st.session_state[w_key] = current

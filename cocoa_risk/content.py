@@ -6,6 +6,8 @@ statements carry their year and source, so they stay true later. Sources are cit
 in APA 7 style: (Author, Year) in the text, full entries in SOURCES.
 
 The texts live here so they can be changed without touching the page code.
+
+Written with the help of Claude (Anthropic), see docs/ai_log.md.
 """
 from cocoa_risk import references
 
@@ -153,6 +155,16 @@ SOLUTION_POINTS: list[dict[str, str]] = [
         "page": "views/procurement.py",
         "link": "Procurement",
     },
+    {
+        "icon": "icon_forecast.svg",
+        "lead": "Own machine learning model.",
+        "text": (
+            "A random forest forecasts how strongly the price may swing next month, "
+            "tested honestly against simple rules."
+        ),
+        "page": "views/model.py",
+        "link": "Risk forecast",
+    },
 ]
 COMING_SOON: str = "page coming soon"
 
@@ -168,6 +180,8 @@ MARKET_RAIN_NOTE: str = "last 30 days vs. 1991–2020"
 MARKET_SPARK_ALT: str = "Rain vs. normal at the end of each of the last 12 months"
 MARKET_ENSO_LABEL: str = "El Niño index (RONI)"
 MARKET_NO_DATA: str = "no data yet"
+PRICE_PAGE: str = "views/price.py"
+PRICE_LINK: str = "Price"
 SUPPLY_PAGE: str = "views/supply.py"
 SUPPLY_LINK: str = "Supply & climate"
 
@@ -184,7 +198,7 @@ CLOSE_LINKS: list[dict[str, str]] = [
 ]
 LIMITS: str = (
     "Decision aid, not a guarantee. The app shows data and scenarios and does not "
-    "forecast the price."
+    "predict where the price goes; its own model only estimates how strongly it may move."
 )
 
 # ---------- Sources (APA 7, alphabetical) ----------

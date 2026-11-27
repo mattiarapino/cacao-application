@@ -44,7 +44,7 @@ FACT_CROP: str = "Main crop, Côte d'Ivoire"
 FACT_CROP_NOTE: str = "Mid-crop {mid} ({source})"
 AFRICA_TITLE: str = "Africa"
 AFRICA_LEGEND: str = "Côte d'Ivoire and Ghana; the box marks the map in the middle."
-POINTS_TITLE: str = "Côte d'Ivoire and Ghana · 6 weather points"
+POINTS_TITLE: str = "6 weather points"  # short, so it fits the narrower box
 POINTS_LEGEND: list[tuple[str, str]] = [
     ("dry", "less rain than normal (last 30 days)"),
     ("wet", "more rain than normal"),

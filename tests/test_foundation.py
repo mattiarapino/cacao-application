@@ -1,6 +1,8 @@
 """Unit tests for the shared building blocks.
 
 Covers state.py, formatting.py, ui.py, references.py and facts.py.
+
+Written with the help of Claude (Anthropic), see docs/ai_log.md.
 """
 from datetime import date
 

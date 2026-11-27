@@ -1,4 +1,7 @@
-"""App tests for the Data page and the "data is old" notice (step 8). No internet needed."""
+"""App tests for the Data page and the "data is old" notice (step 8). No internet needed.
+
+Written with the help of Claude (Anthropic), see docs/ai_log.md.
+"""
 from datetime import date, datetime, timedelta, timezone
 
 import pandas as pd
@@ -8,6 +11,7 @@ from cocoa_risk import config, db
 
 
 def run_page(page: str | None = None) -> AppTest:
+    """Start the app and switch to `page` if given."""
     at = AppTest.from_file(str(config.BASE_DIR / "app.py"), default_timeout=30)
     at.run()
     if page:
@@ -37,6 +41,7 @@ def test_notice_shows_age_of_old_data(temp_db):
 
 
 def _html(at: AppTest) -> str:
+    """All st.html bodies of the main area as one string."""
     return " ".join(e.proto.body for e in at.main if type(e).__name__ == "Html")
 
 
@@ -57,6 +62,7 @@ def test_data_page_on_an_empty_database(temp_db):
 
 
 def _export_db():
+    """Fill the test database with two weeks of prices and two RONI months."""
     days = pd.bdate_range("2025-12-29", "2026-01-09")
     db.upsert(pd.DataFrame({"date": days.strftime("%Y-%m-%d"), "close": 5000.0}), "prices")
     db.replace_all(pd.DataFrame({"month": ["2025-12-01", "2026-01-01"], "season": ["NDJ", "DJF"],

@@ -189,6 +189,7 @@ MAP_CONFIG: dict = {**charts.CHART_CONFIG, "displayModeBar": False}
 
 
 def _map(fig: go.Figure, key: str) -> None:
+    """Show a map figure without the Plotly toolbar (it would cover the small maps)."""
     st.plotly_chart(fig, width="stretch", key=key, config=MAP_CONFIG, theme=None)
 
 
@@ -285,7 +286,7 @@ def render_geography(s: dict) -> None:
         ], key="supply-facts")
         points = _points()
         selected = st.session_state.get(POINT_KEY)
-        cols = st.columns([0.85, 1.6, 1.15], gap="small")
+        cols = st.columns(3, gap="small")  # same grid as the 3 key figures above (Mattia 26.11.)
         with cols[0], st.container(key="crt-box-supply-africa", height="stretch"):
             st.html(f'<p class="crt-settings__title">{escape(txt.AFRICA_TITLE)}</p>')
             _map(_africa_figure(), "crt-supply-map-africa")

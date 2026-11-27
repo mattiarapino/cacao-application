@@ -1,4 +1,7 @@
-"""Tests for the calculations of the Overview page (cocoa_risk/home_logic.py). Made-up data only."""
+"""Tests for the calculations of the Overview page (cocoa_risk/home_logic.py). Made-up data only.
+
+Written with the help of Claude (Anthropic), see docs/ai_log.md.
+"""
 from datetime import date
 
 import pandas as pd
@@ -17,6 +20,7 @@ def _prices(rows: dict[str, float]) -> pd.DataFrame:
 
 
 def _fx(rows: dict[str, float]) -> pd.Series:
+    """FX series by date, from the same rows as _prices."""
     p = _prices(rows)
     return p.set_index("date")["close"]
 
