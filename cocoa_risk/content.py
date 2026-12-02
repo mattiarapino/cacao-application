@@ -12,10 +12,11 @@ Written with the help of Claude (Anthropic), see docs/ai_log.md.
 from cocoa_risk import references
 
 # ---------- Title area ----------
+# GenAI: texts drafted with Claude from team spec; wording reviewed and edited by the team
 HERO_KICKER: str = "Cocoa Price Risk Tool"
-HERO_TITLE: str = "You can't control the cocoa price, but you can control when you buy."
+HERO_TITLE: str = "You can't control the cocoa price, but you can control when you buy"
 HERO_TEXT: str = (
-    "Live price, weather and climate data in one place, so every cocoa purchase rests "
+    "Up-to-date price, weather and climate data in one place, so every cocoa purchase rests "
     "on facts instead of gut feeling."
 )
 HERO_IMAGE_ALT: str = "Cocoa pod, one half opened to show the beans"
@@ -24,28 +25,31 @@ HERO_IMAGE_ALT: str = "Cocoa pod, one half opened to show the beans"
 TRIO: list[dict[str, str]] = [
     {
         "label": "The problem",
-        "title": "Prices swing, supply is concentrated.",
+        "title": "Prices swing, supply is concentrated",
         "text": (
-            "Cocoa prices can quadruple within a year, and about half of the world's supply "
-            "comes from just two countries. A purchase at the wrong moment can cost millions."
+            "Cocoa prices have shown extreme volatility in recent years, and in 2022/23 more "
+            "than half of the world's supply came from just two countries. A purchase at the "
+            "wrong moment can cost millions."
         ),
     },
     {
         "label": "What we offer",
-        "title": "All market drivers in one tool.",
+        "title": "All market drivers in one tool",
         "text": (
-            "<strong>The Cocoa Price Risk Tool</strong> brings live price, weather and "
-            "climate data together in one place and shows what a purchase costs before you buy."
+            "<strong>The Cocoa Price Risk Tool</strong> brings up-to-date price, weather "
+            "and climate data together in one place and shows what an order costs before you "
+            "place it."
         ),
     },
     {
         "label": "Who benefits",
-        "title": "Built for chocolate makers.",
+        "title": "Built for chocolate makers",
         "text": "Companies that buy cocoa ahead of production, for example Lindt &amp; Sprüngli.",
     },
 ]
 
 # ---------- Price chart ----------
+# GenAI: texts drafted with Claude from team spec; wording reviewed and edited by the team
 PRICE_TITLE: str = "Cocoa price since 2000"
 PRICE_SUBTITLE: str = "ICE cocoa futures, USD per tonne"
 # The calm years before the price shock; the sentence takes its range from the data.
@@ -65,6 +69,7 @@ PRICE_SOURCE: str = (
 NO_PRICE_DATA: str = "No price data yet. Open the Data page and update the data."
 
 # ---------- What timing costs ----------
+# GenAI: texts drafted with Claude from team spec; wording reviewed and edited by the team
 # The two months that are compared, as "YYYY-MM" (before and at the peak of the shock).
 TIMING_EARLY: str = "2023-01"
 TIMING_LATE: str = "2024-12"
@@ -82,9 +87,8 @@ LEGEND_BASE: str = "{early} cost"
 LEGEND_EXTRA: str = "Extra cost from buying later"
 # Filled in by the page: {tonnes}, {early}, {late}, {factor}, {extra}.
 TIMING_RESULT: str = (
-    "Each block is what {tonnes} t cost in {early}. In {late} the same cocoa cost "
-    "{factor} blocks, so <strong>{extra} more</strong>. Change the quantity: the amounts "
-    "grow, the factor stays the same."
+    "One block equals the cost of {tonnes} t in {early}. In {late} the same cocoa cost "
+    "{factor} blocks, so <strong>{extra} more</strong>."
 )
 TIMING_NOTE: str = (
     "Monthly average cocoa price (Yahoo Finance, 2026c) times the monthly average "
@@ -94,6 +98,7 @@ ZERO_QUANTITY: str = "Enter a quantity above 0 tonnes to see the cost."
 NO_TIMING_DATA: str = "The prices or exchange rates for these months are not in the database yet."
 
 # ---------- Problem and solution ----------
+# GenAI: texts drafted with Claude from team spec; wording reviewed and edited by the team
 PROBLEM_LABEL: str = "The problem"
 PROBLEM_TITLE: str = "Buying cocoa has become a gamble"
 # The first point is computed from the data.
@@ -108,9 +113,9 @@ PROBLEM_FACTS: list[dict[str, str]] = [
         "figure": "−27 %",
         "lead": "Supply hangs on two countries.",
         "text": (
-            "Côte d'Ivoire and Ghana grow about half of the world's cocoa. In 2023/24 their "
-            "harvest fell by 27 % in a single season (International Cocoa Organization, 2025). "
-            "That is when the price exploded."
+            "Côte d'Ivoire and Ghana grew more than half of the world's cocoa in 2022/23. "
+            "In 2023/24 their harvest fell by 27 % in a single season (International Cocoa "
+            "Organization, 2025). That is when the price exploded."
         ),
     },
     {
@@ -122,10 +127,9 @@ PROBLEM_FACTS: list[dict[str, str]] = [
         ),
     },
 ]
-PROBLEM_SOURCES: str = (
-    "Sources: Yahoo Finance (2026c); International Cocoa Organization (2025); "
-    "Lindt &amp; Sprüngli (2026)"
-)
+# Only sources that are not already cited in the text of the block (team rule: each
+# source once per block).
+PROBLEM_SOURCES: str = "Source: Yahoo Finance (2026c)"
 
 SOLUTION_LABEL: str = "Our solution"
 SOLUTION_TITLE: str = "From guesswork to an informed purchase"
@@ -160,7 +164,7 @@ SOLUTION_POINTS: list[dict[str, str]] = [
         "lead": "Own machine learning model.",
         "text": (
             "A random forest forecasts how strongly the price may swing next month, "
-            "tested honestly against simple rules."
+            "checked against simple rules."
         ),
         "page": "views/model.py",
         "link": "Risk forecast",
@@ -169,6 +173,7 @@ SOLUTION_POINTS: list[dict[str, str]] = [
 COMING_SOON: str = "page coming soon"
 
 # ---------- The market today ----------
+# GenAI: texts drafted with Claude from team spec; wording reviewed and edited by the team
 MARKET_TITLE: str = "The market today"
 MARKET_TEXT: str = (
     "Latest available values from price, weather and climate data. Rain below normal "
@@ -186,7 +191,8 @@ SUPPLY_PAGE: str = "views/supply.py"
 SUPPLY_LINK: str = "Supply & climate"
 
 # ---------- Closing ----------
-CLOSE_TITLE: str = "Cocoa will stay volatile.<br>Your purchasing doesn't have to be a gamble."
+# GenAI: texts drafted with Claude from team spec; wording reviewed and edited by the team
+CLOSE_TITLE: str = "Cocoa prices will stay volatile<br>Your purchase doesn't have to be a gamble"
 CLOSE_TEXT: str = (
     "The Cocoa Price Risk Tool puts market, weather and climate data side by side, so "
     "every cocoa purchase rests on facts instead of gut feeling. Timing becomes a "
@@ -197,11 +203,12 @@ CLOSE_LINKS: list[dict[str, str]] = [
     {"label": "Plan a purchase", "page": "views/procurement.py"},
 ]
 LIMITS: str = (
-    "Decision aid, not a guarantee. The app shows data and scenarios and does not "
-    "predict where the price goes; its own model only estimates how strongly it may move."
+    "Decision aid, not a guarantee. The app shows data and scenarios; it does not predict "
+    "the price direction. Its model only estimates how much the price may move."
 )
 
 # ---------- Sources (APA 7, alphabetical) ----------
+# GenAI: texts drafted with Claude from team spec; wording reviewed and edited by the team
 SOURCES_TITLE: str = "Sources"
 DATA_PAGE: str = "views/data.py"
 DATA_PAGE_LINK: str = "All data sets, their update status and the CSV export"

@@ -19,32 +19,38 @@ _MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct",
 
 
 # ---------- Formatting (English number style, as on all pages) ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_home_logic.py + test_app.py
 def fmt_int(value: float) -> str:
     """12565.4 -> "12,565"."""
     return f"{value:,.0f}"
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_home_logic.py + test_app.py
 def fmt_pct(value: float, decimals: int = 1) -> str:
     """Signed percentage with a real minus sign: -2.65 -> "−2.6 %", 58.9 -> "+58.9 %"."""
     text = f"{value:+.{decimals}f} %"
     return text.replace("-", "−")
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_home_logic.py + test_app.py
 def fmt_chf_millions(value: float) -> str:
     """27_600_000 -> "CHF 27.6 m"."""
     return f"CHF {value / 1e6:,.1f} m"
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_home_logic.py + test_app.py
 def fmt_day(day: date) -> str:
     """date(2024, 12, 18) -> "18 Dec 2024" (unambiguous in every country)."""
     return f"{day.day} {_MONTHS[day.month - 1]} {day.year}"
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_home_logic.py + test_app.py
 def month_label(month: str) -> str:
     """"2023-01" -> "January 2023"."""
     return pd.Timestamp(month + "-01").strftime("%B %Y")
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_home_logic.py + test_app.py
 def season_label(center_month: date) -> str:
     """Three-month season around a centre month: date(2026, 9, 1) -> "Aug–Oct 2026".
 
@@ -59,6 +65,7 @@ def season_label(center_month: date) -> str:
 
 
 # ---------- Price chart and its sentence ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_home_logic.py + test_app.py
 def monthly_mean(values: pd.Series, month: str) -> float | None:
     """Average of a date-indexed series in one month ("YYYY-MM"), None if the month has no data."""
     if values.empty:
@@ -67,6 +74,7 @@ def monthly_mean(values: pd.Series, month: str) -> float | None:
     return float(in_month.mean()) if not in_month.empty else None
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_home_logic.py + test_app.py
 def price_story(prices: pd.DataFrame, calm_from: int, calm_to: int) -> dict | None:
     """Numbers for the sentence under the price chart.
 
@@ -81,6 +89,7 @@ def price_story(prices: pd.DataFrame, calm_from: int, calm_to: int) -> dict | No
     """
     if prices.empty:
         return None
+    # Monthly averages for the calm years, plus the all-time peak and the last close.
     s = prices.set_index("date")["close"]
     monthly = s.resample("MS").mean().dropna()
     calm = monthly[(monthly.index.year >= calm_from) & (monthly.index.year <= calm_to)]
@@ -95,12 +104,14 @@ def price_story(prices: pd.DataFrame, calm_from: int, calm_to: int) -> dict | No
     }
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_home_logic.py + test_app.py
 def round_to(value: float, step: int) -> int:
     """Round for running text: round_to(716.6, 100) -> 700."""
     return int(round(value / step) * step)
 
 
 # ---------- "What timing costs" ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_home_logic.py + test_app.py
 def timing_cost(prices: pd.DataFrame, chf_per_usd: pd.Series, tonnes: float,
                 early: str, late: str) -> dict | None:
     """Cost of the same quantity bought in an early and in a late month, in CHF.
@@ -140,6 +151,7 @@ def timing_cost(prices: pd.DataFrame, chf_per_usd: pd.Series, tonnes: float,
     }
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_home_logic.py + test_app.py
 def block_widths(factor: float) -> list[float]:
     """Widths (in % of the bar) of the blocks for the late purchase.
 
@@ -149,6 +161,7 @@ def block_widths(factor: float) -> list[float]:
     """
     if factor <= 0:
         return []
+    # One full block per unit of the factor, the rest as a narrower last block.
     unit = 100 / factor
     widths, rest = [], factor
     while rest > 1e-6:
@@ -159,6 +172,7 @@ def block_widths(factor: float) -> list[float]:
 
 
 # ---------- "The market today" ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_home_logic.py + test_app.py
 def monthly_anomalies(weather: pd.DataFrame, months: int = 12) -> list[float]:
     """Rain vs. normal (%) at the end of each of the last months, oldest first.
 
@@ -172,6 +186,7 @@ def monthly_anomalies(weather: pd.DataFrame, months: int = 12) -> list[float]:
     return [float(v) for v in s.resample("ME").last().dropna().tail(months)]
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_home_logic.py + test_app.py
 def sparkline_img(values: list[float], color: str, line_color: str, label: str) -> str:
     """Small line chart as an <img> tag: the values as a line, zero (= normal) dashed.
 
@@ -186,11 +201,14 @@ def sparkline_img(values: list[float], color: str, line_color: str, label: str) 
     """
     if len(values) < 2:
         return ""
+    # Size of the drawing; the y scale is symmetric around zero.
     width, height, pad = 200, 36, 3
     limit = max(25.0, max(abs(v) for v in values))  # same scale up and down
+    # Point coordinates, then one SVG path through them.
     xs = [pad + i * (width - 2 * pad) / (len(values) - 1) for i in range(len(values))]
     ys = [height / 2 - v / limit * (height / 2 - pad) for v in values]
     path = "".join(f"{'L' if i else 'M'}{x:.1f},{y:.1f}" for i, (x, y) in enumerate(zip(xs, ys)))
+    # Dashed zero line plus the value line.
     svg = (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" '
         f'preserveAspectRatio="none">'
@@ -199,5 +217,6 @@ def sparkline_img(values: list[float], color: str, line_color: str, label: str) 
         f'<path d="{path}" fill="none" stroke="{color}" stroke-width="1.8" '
         f'vector-effect="non-scaling-stroke"/></svg>'
     )
+    # As an <img> data URI, because st.html removes inline SVG.
     data = base64.b64encode(svg.encode("utf-8")).decode("ascii")
     return f'<img class="crt-spark" alt="{label}" src="data:image/svg+xml;base64,{data}">'

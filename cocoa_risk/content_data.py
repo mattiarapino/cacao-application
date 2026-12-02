@@ -11,6 +11,7 @@ from __future__ import annotations
 PAGE: str = "views/data.py"
 
 # ---------- Head ----------
+# GenAI: texts drafted with Claude from team spec; wording reviewed and edited by the team
 KICKER: str = "Data"
 TITLE: str = "Where every number comes from"
 INTRO: str = (
@@ -19,6 +20,7 @@ INTRO: str = (
 )
 
 # ---------- Pipeline ----------
+# GenAI: texts drafted with Claude from team spec; wording reviewed and edited by the team
 PIPE_TITLE: str = "Sources, database, pages"
 PIPE_TEXT: str = "How the data flows: each source is loaded into the app's own database, and the pages only read from there."
 PIPE_SOURCES: str = "6 public sources"
@@ -34,6 +36,7 @@ PIPE_RULE: str = "The app never calls an API while you browse. Only “Update da
 PIPE_FILTER: str = "Show source"
 
 # ---------- Update ----------
+# GenAI: texts drafted with Claude from team spec; wording reviewed and edited by the team
 UP_TITLE: str = "Update"
 UP_TEXT: str = ("Loads only the missing days from every source. If a source fails, the app keeps "
                 "working with the data already stored.")
@@ -44,6 +47,7 @@ UP_DETAILS: str = "Details per series"
 UP_COLUMNS: tuple[str, ...] = ("Source", "Series", "Result", "New rows")
 
 # ---------- Coverage ----------
+# GenAI: texts drafted with Claude from team spec; wording reviewed and edited by the team
 COV_TITLE: str = "How far back the data goes"
 COV_TEXT: str = ("One bar per data set, from its first to its newest value. Click a bar to open "
                  "the data set in the table below.")
@@ -53,6 +57,7 @@ COV_LEGEND: list[tuple[str, str]] = [("ok", "up to date"), ("wait", "waiting for
 COV_SOURCE: str = "Source: own database, see the list of references below."
 
 # ---------- Overview table ----------
+# GenAI: texts drafted with Claude from team spec; wording reviewed and edited by the team
 TAB_TITLE: str = "All data sets"
 TAB_TEXT: str = "Search, sort by clicking a column head, and select a row to see its details."
 TAB_SEARCH: str = "Search data sets"
@@ -70,6 +75,7 @@ DET_MINI: str = ("Last 5 years as stored in the database (monthly means). A jump
 DET_HINT: str = "Select a row in the table, or click a bar in the chart above, to see its details."
 
 # ---------- Quality ----------
+# GenAI: texts drafted with Claude from team spec; wording reviewed and edited by the team
 Q_TITLE: str = "Can the data be trusted?"
 Q_TEXT: str = "Three checks that run on the stored data every time the page opens."
 Q_XCHECK: str = "Price matches an independent source"
@@ -82,6 +88,7 @@ Q_LOG: str = "Last update without errors"
 Q_LOG_TEXT: str = "The update log holds {checks} checks so far, {errors}."
 
 # ---------- Export ----------
+# GenAI: texts drafted with Claude from team spec; wording reviewed and edited by the team
 EX_TITLE: str = "Download the data"
 EX_TEXT: str = "Pick data sets and a period. The file is built from the database as you choose."
 EX_SERIES: str = "Data sets"
@@ -95,6 +102,7 @@ EX_BUTTON: str = "Download CSV"
 EX_DEFAULT: list[str] = ["cocoa_close", "fx_chf_per_usd"]
 
 # ---------- Limits ----------
+# GenAI: texts drafted with Claude from team spec; wording reviewed and edited by the team
 LIM_TITLE: str = "Limits of this tool"
 LIM_TEXT: str = "What the app can and cannot tell you."
 LIM_JUMP: str = "Jump to the limits of this tool"
@@ -120,6 +128,7 @@ LIMITS: list[tuple[str, str]] = [
 ]
 
 # ---------- References ----------
+# GenAI: texts drafted with Claude from team spec; wording reviewed and edited by the team
 REF_TITLE: str = "Sources and references"
 REF_TEXT: str = ("Every source used anywhere in this app, in one list (APA 7). Other pages cite "
                  "them in short form, for example ({example}), and link here.")

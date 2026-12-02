@@ -27,6 +27,7 @@ SECTION_ERROR: str = ("This part of the page could not be shown. The rest of the
                       "works; try another setting or update the data.")
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_foundation.py
 @dataclass(frozen=True)
 class Metric:
     """One key-figure card (R3-S7): label, big value and a small note (date or source)."""
@@ -36,12 +37,14 @@ class Metric:
     note: str = ""
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_foundation.py
 def page_head(kicker: str, title: str, text: str) -> None:
     """Page head: small kicker line (page name), title and one explaining sentence (R1, R3-S8)."""
     st.html(f'<div class="crt-head"><span class="crt-kick">{escape(kicker)}</span>'
             f'<h1>{escape(title)}</h1><p class="crt-sub">{escape(text)}</p></div>')
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_foundation.py
 @contextmanager
 def settings_bar(key: str) -> Iterator[None]:
     """Areia bar "Settings for this page" directly under the head, its controls in one row.
@@ -59,6 +62,7 @@ def settings_bar(key: str) -> Iterator[None]:
             yield
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_foundation.py
 def step_row(steps: Sequence[tuple[str, str, str]]) -> None:
     """Row of numbered steps under the page head; each one links to its section on the page.
 
@@ -73,11 +77,13 @@ def step_row(steps: Sequence[tuple[str, str, str]]) -> None:
     st.html(f'<nav class="crt-steps" aria-label="Steps of this page">{items}</nav>')
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_foundation.py
 def anchor(anchor_id: str) -> None:
     """Invisible jump target for a step link (see step_row)."""
     st.html(f'<span id="{escape(anchor_id)}" class="crt-anchor"></span>')
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_foundation.py
 def metric_row(metrics: Sequence[Metric], key: str) -> None:
     """3 to 4 key-figure cards side by side (stacked on phones).
 
@@ -95,12 +101,14 @@ def metric_row(metrics: Sequence[Metric], key: str) -> None:
                         f'<span class="crt-metric__note">{escape(m.note)}</span>')
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_foundation.py
 def section_title(title: str, text: str) -> None:
     """Section title (h2) with one short explaining sentence below it (R3-S8)."""
     st.html(f'<h2 class="crt-h2">{escape(title)}</h2>'
-            f'<p class="crt-intro crt-section__text">{escape(text)}</p>')
+            f'<p class="crt-intro crt-section__text">{escape(text).replace(chr(10), "<br>")}</p>')
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_foundation.py
 @contextmanager
 def section(title: str, text: str, key: str, boxed: bool = True) -> Iterator[None]:
     """A page section: title, explaining sentence and the content in a framed box.
@@ -121,11 +129,13 @@ def section(title: str, text: str, key: str, boxed: bool = True) -> Iterator[Non
             yield
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_foundation.py
 def limit_note(text: str) -> None:
     """Small note on a limit of the data, right under the chart it is about (R1-S2)."""
     st.html(f'<p class="crt-limit">{escape(text)}</p>')
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_foundation.py
 def source_line(keys: Sequence[str], extra: str = "", label: str | None = None) -> None:
     """Source line under a chart: short APA citations from references.py plus an explanation.
 
@@ -137,6 +147,7 @@ def source_line(keys: Sequence[str], extra: str = "", label: str | None = None) 
     st.html(f'<p class="crt-source">{escape(source_text(keys, extra, label))}</p>')
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_foundation.py
 def source_text(keys: Sequence[str], extra: str = "", label: str | None = None) -> str:
     """Text of a source line (see source_line), without HTML."""
     word = label or ("Sources" if len(keys) > 1 else "Source")
@@ -144,11 +155,13 @@ def source_text(keys: Sequence[str], extra: str = "", label: str | None = None) 
     return f"{text} {extra}".strip()
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_foundation.py
 def empty_state(text: str) -> None:
     """Calm notice with a clear next step instead of an empty chart or an error (R4-S1)."""
     st.info(text, icon=":material/info:")
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_foundation.py
 def safe_section(func: Callable[..., Any]) -> Callable[..., Any]:
     """Decorator: an unexpected error in one section shows a short message instead of a traceback.
 
@@ -158,8 +171,10 @@ def safe_section(func: Callable[..., Any]) -> Callable[..., Any]:
     @functools.wraps(func)
     def wrapper(*args: Any, **kwargs: Any) -> Any:
         """Run the section; on any error log it and show a short message instead."""
+        # Run the section as usual.
         try:
             return func(*args, **kwargs)
+        # Any error: log it for the developer, show one short line to the user.
         except Exception:  # noqa: BLE001 - every section error is shown, the page goes on
             log.exception("Section %s failed", func.__name__)
             st.error(SECTION_ERROR, icon=":material/error:")

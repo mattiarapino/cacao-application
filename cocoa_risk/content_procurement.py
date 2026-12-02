@@ -14,20 +14,22 @@ from cocoa_risk import content
 PAGE: str = "views/procurement.py"
 
 # ---------- Head and steps ----------
+# GenAI: texts drafted with Claude from team spec; wording reviewed and edited by the team
 KICKER: str = "Procurement"
-TITLE: str = "Know what a purchase costs before you buy."
+TITLE: str = "Know what a purchase costs before you buy"
 INTRO: str = (
     "Test price and currency scenarios on your own volume, compare buying strategies on 26 "
     "years of data, and keep a record of every decision."
 )
 STEPS: list[tuple[str, str, str]] = [
     ("crt-proc-scenario", "Scenario", "What if the price moves?"),
-    ("crt-proc-currency", "Currency", "Price and franc together"),
+    ("crt-proc-currency", "Currency", "USD and CHF together"),
     ("crt-proc-strategy", "Strategy", "Buy now, spread or wait?"),
     ("crt-proc-record", "Record", "Log the decision"),
 ]
 
 # ---------- Settings ----------
+# GenAI: texts drafted with Claude from team spec; wording reviewed and edited by the team
 QTY_LABEL: str = "Quantity to buy (t)"
 QTY_DEFAULT: int = content.QUANTITY_DEFAULT
 QTY_MAX: int = content.QUANTITY_MAX
@@ -37,6 +39,7 @@ ZERO_QUANTITY: str = content.ZERO_QUANTITY
 NO_DATA: str = "There is no price data yet. Load it with “Update data” on the Data page."
 
 # ---------- Key figures ----------
+# GenAI: texts drafted with Claude from team spec; wording reviewed and edited by the team
 KPI_PRICE: str = "Cocoa price"
 KPI_FX: str = "Exchange rate"
 KPI_COST: str = "Cost of {q} t today"
@@ -45,6 +48,7 @@ KPI_RANGE_NOTE: str = "90 % of 3-month moves since 2000"
 NO_FX: str = "No exchange rate yet: CHF values cannot be shown. Update the data on the Data page."
 
 # ---------- 1 Scenario ----------
+# GenAI: texts drafted with Claude from team spec; wording reviewed and edited by the team
 SC_TITLE: str = "What if the price moves?"
 SC_TEXT: str = (
     "Move the slider to see what your quantity costs if the price changes. The lower panel shows "
@@ -76,9 +80,10 @@ SC_LIMIT: str = "Shares of past periods, not probabilities. Periods overlap and 
 SC_EXTRA: str = "Cocoa futures CC=F, daily closes since 2000."
 
 # ---------- 2 Currency ----------
-FX_TITLE: str = "Price and franc together"
+# GenAI: texts drafted with Claude from team spec; wording reviewed and edited by the team
+FX_TITLE: str = "USD and CHF together"
 FX_TEXT: str = (
-    "Cocoa is quoted in US dollars, but Lindt pays in Swiss francs. Each cell shows the cost of "
+    "Cocoa is quoted in US dollars, but Lindt reports its costs in Swiss francs. Each cell shows the cost of "
     "your quantity in CHF for one combination of cocoa price and exchange rate. Click a cell to "
     "use its price change in the scenario above."
 )
@@ -92,6 +97,7 @@ FX_TOAST: str = "Scenario set to price {p} %"
 FX_EXTRA: str = "Centre cell = today."
 
 # ---------- 3 Strategy ----------
+# GenAI: texts drafted with Claude from team spec; wording reviewed and edited by the team
 ST_TITLE: str = "Buy everything now, spread, or wait?"
 ST_TEXT: str = (
     "We replayed every month since 2000: a buyer who needs cocoa in a few months can buy it all "
@@ -115,6 +121,7 @@ ST_EXTRA: str = "CC=F monthly averages {first} – {last}; all three strategies 
 ST_LIMIT: str = "Past outcomes, no forecast. Monthly averages, no fees or storage costs."
 
 # ---------- 4 Record ----------
+# GenAI: texts drafted with Claude from team spec; wording reviewed and edited by the team
 REC_TITLE: str = "Purchase decisions"
 REC_TEXT: str = (
     "Save each purchase with date, quantity, price and a short reason. Decisions are stored in the "
@@ -147,6 +154,7 @@ DELETE_ASK: str = "Delete {n} {purchases}? This cannot be undone."
 DELETED: str = "{n} {purchases} deleted."
 
 # ---------- Foot ----------
+# GenAI: texts drafted with Claude from team spec; wording reviewed and edited by the team
 FOOT_LIMIT: str = ("Decision aid, not a guarantee. Scenarios and replays use past data and do "
                    "not predict where the price goes; the own model only estimates how "
                    "strongly it may move.")

@@ -10,6 +10,7 @@ import streamlit as st
 from cocoa_risk import config, db, layout, state, update_ui
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py
 @st.cache_resource
 def _prepare_database() -> bool:
     """Create missing tables once per server start (fast, never deletes data)."""
@@ -17,6 +18,7 @@ def _prepare_database() -> bool:
     return True
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py
 st.set_page_config(
     page_title=config.APP_TITLE,
     page_icon=":material/eco:",

@@ -20,6 +20,7 @@ from cocoa_risk.sources import http
 CSV_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv"
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_fred.py
 def parse_csv(text: str, series_id: str) -> pd.DataFrame:
     """Turn the FRED CSV text into rows for the table series_values.
 
@@ -33,9 +34,11 @@ def parse_csv(text: str, series_id: str) -> pd.DataFrame:
     Returns:
         DataFrame with the columns date (YYYY-MM-DD), series_id, value.
     """
+    # FRED CSV: first column date, second column value.
     raw = pd.read_csv(io.StringIO(text))
     if raw.shape[1] < 2:
         raise ValueError(f"Unexpected FRED answer for {series_id}: {list(raw.columns)}")
+    # Turn both columns into proper types; rows that do not parse (e.g. ".") are dropped.
     df = pd.DataFrame({
         "date": pd.to_datetime(raw.iloc[:, 0], errors="coerce"),
         "value": pd.to_numeric(raw.iloc[:, 1], errors="coerce"),
@@ -45,6 +48,7 @@ def parse_csv(text: str, series_id: str) -> pd.DataFrame:
     return df.reset_index(drop=True)
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_fred.py
 def fetch(series: Series, start: date, end: date) -> pd.DataFrame:
     """Download one FRED series for the period [start, end].
 

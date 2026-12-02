@@ -17,25 +17,34 @@ ROWS = [
 ]
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def test_parse_computes_net_position():
+    """Parse computes net position."""
     df = cftc.parse(ROWS, "cftc_net_noncomm")
     assert df["date"].tolist() == ["2026-11-10", "2026-11-17"]
     assert df["value"].tolist() == [10000, -3000]
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def test_parse_reports_missing_fields():
+    """Parse reports missing fields."""
     with pytest.raises(ValueError):
         cftc.parse([{"report_date_as_yyyy_mm_dd": "2026-11-10"}], "cftc_net_noncomm")
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def test_fetch_filters_by_contract_and_period(monkeypatch, temp_db):
+    """Fetch filters by contract and period."""
     seen = {}
 
     class Fake:
+        """Stand-in for the HTTP response of the CFTC API."""
         def json(self):
+            """Return the prepared rows like requests would."""
             return ROWS
 
     def fake_get(url, params=None):
+        """Record the query and return the fake answer instead of calling the API."""
         seen.update(params)
         return Fake()
 

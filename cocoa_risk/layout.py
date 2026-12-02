@@ -26,6 +26,7 @@ _BEAN_ICON_IMG = (
 )
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py
 def inject_css() -> None:
     """Load assets/style.css and add it to the page.
 
@@ -36,6 +37,7 @@ def inject_css() -> None:
     st.html(f"<style>{css}</style>")
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py
 def data_as_of() -> str:
     """Date of the last successful data update in local time, e.g. "24 Nov 2026" (R2-S5)."""
     last = queries.freshness()["last_update"]
@@ -44,6 +46,7 @@ def data_as_of() -> str:
     return home_logic.fmt_day(last.astimezone(ZoneInfo(config.LOCAL_TZ)).date())
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py
 def render_header() -> None:
     """Render the dark header bar: bean icon, app title, subtitle and "Data as of" date.
 
@@ -51,6 +54,7 @@ def render_header() -> None:
     "st-key-crt-header-wrap" makes the container sticky on wide screens (see
     style.css), so the header stays at the top while the page scrolls.
     """
+    # Fixed header bar: icon, app title, subtitle and date of the newest data.
     with st.container(key="crt-header-wrap"):
         st.html(
             f"""
@@ -68,6 +72,7 @@ def render_header() -> None:
         )
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py
 def render_sidebar_nav(pages: list[st.Page]) -> None:
     """Render our own navigation links in the sidebar, one per registered page.
 
@@ -87,11 +92,13 @@ FOOTER_LINK_LABEL: str = "Not investment advice · Limits & sources"
 FOOTER_LINK_PAGE: str = "views/data.py"
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py
 def footer_providers() -> str:
     """All data providers from the catalog, e.g. "Data: Yahoo Finance, FRED, ..." (R1-S3)."""
     return "Data: " + ", ".join(catalog.PROVIDER_NAMES.values())
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py
 def render_footer() -> None:
     """Render the footer: link to the limits and sources (R1-S2) and the data providers (R1-S3).
 

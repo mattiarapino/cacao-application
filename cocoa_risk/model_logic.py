@@ -72,6 +72,7 @@ LEVEL_QUANTILES: tuple[float, float] = (1 / 3, 2 / 3)
 LEVELS: tuple[str, str, str] = ("Low", "Normal", "High")
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_model_logic.py + test_app.py
 def swing_from_vol(vol: float | pd.Series) -> float | pd.Series:
     """Annual volatility -> typical move over HORIZON trading days, in %.
 
@@ -81,6 +82,7 @@ def swing_from_vol(vol: float | pd.Series) -> float | pd.Series:
 
 
 # ---------- Inputs ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_model_logic.py + test_app.py
 def adjusted_log_price(prices: pd.DataFrame) -> tuple[pd.Series, pd.Series]:
     """Log price without the jumps of contract rolls, and the daily log returns.
 
@@ -96,6 +98,7 @@ def adjusted_log_price(prices: pd.DataFrame) -> tuple[pd.Series, pd.Series]:
     return ret.cumsum().rename("lp"), ret.rename("ret")
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_model_logic.py + test_app.py
 def published(series: pd.Series, index: pd.DatetimeIndex, lag_days: int = 0,
               lag_months: int = 0) -> pd.Series:
     """Value of a series as it was known on each day of index (no look-ahead).
@@ -110,6 +113,7 @@ def published(series: pd.Series, index: pd.DatetimeIndex, lag_days: int = 0,
     return s.reindex(index.union(s.index)).ffill().reindex(index)
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_model_logic.py + test_app.py
 def rain_anomaly(daily_rain: pd.Series) -> pd.Series:
     """90-day rain sum against the 1991–2009 mean of the same calendar day, as a share (−0.2 = 20 % less)."""
     d = daily_rain.sort_index().asfreq("D")
@@ -120,6 +124,7 @@ def rain_anomaly(daily_rain: pd.Series) -> pd.Series:
     return s90 / norm.reindex(doy).to_numpy() - 1
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_model_logic.py + test_app.py
 @dataclass
 class Inputs:
     """Raw data the model needs, as read from the database."""
@@ -132,6 +137,7 @@ class Inputs:
     gscpi: pd.Series            # by month
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_model_logic.py + test_app.py
 def build_features(inp: Inputs) -> tuple[pd.DataFrame, pd.Series]:
     """Feature table (one row per trading day since TRAIN_START) and the target.
 
@@ -169,6 +175,7 @@ def build_features(inp: Inputs) -> tuple[pd.DataFrame, pd.Series]:
 # ---------- Models ----------
 # scikit-learn is imported inside the functions: the first import can take many
 # seconds, and this way the pages can show their title and a spinner first.
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_model_logic.py + test_app.py
 def _forest():
     """Untrained random forest with the fixed settings of the page (N_TREES, MIN_LEAF, SEED)."""
     from sklearn.ensemble import RandomForestRegressor
@@ -180,6 +187,7 @@ def _forest():
                                  random_state=SEED)
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_model_logic.py + test_app.py
 def _linear():
     """Linear regression on standardised inputs, the "simple model" benchmark."""
     from sklearn.linear_model import LinearRegression
@@ -189,6 +197,7 @@ def _linear():
     return make_pipeline(StandardScaler(), LinearRegression())
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_model_logic.py + test_app.py
 def _target(X: pd.DataFrame, y: pd.Series) -> pd.Series:
     """What the models learn: log(future volatility / volatility of the last 20 days).
 
@@ -198,11 +207,13 @@ def _target(X: pd.DataFrame, y: pd.Series) -> pd.Series:
     return np.log(y / X["vol20"])
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_model_logic.py + test_app.py
 def _predict(model, X: pd.DataFrame) -> np.ndarray:
     """Turn the predicted log ratio (see _target) back into an annual volatility."""
     return X["vol20"].to_numpy() * np.exp(model.predict(X))
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_model_logic.py + test_app.py
 def walk_forward(X: pd.DataFrame, y: pd.Series, first_year: int = FIRST_TEST_YEAR,
                  importance: bool = True) -> tuple[pd.DataFrame, pd.Series]:
     """Yearly walk-forward test: train on everything before a year, test on that year.
@@ -243,6 +254,7 @@ def walk_forward(X: pd.DataFrame, y: pd.Series, first_year: int = FIRST_TEST_YEA
     return pred, (total / total.sum() * 100).sort_values(ascending=False)
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_model_logic.py + test_app.py
 def metrics(pred: pd.DataFrame) -> pd.DataFrame:
     """Error of every model on the test years.
 
@@ -259,12 +271,14 @@ def metrics(pred: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(out).T
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_model_logic.py + test_app.py
 def yearly_mape(pred: pd.DataFrame) -> pd.DataFrame:
     """Error in % per test year and model (rows = years)."""
     rel = {m: (pred[m] - pred["actual"]).abs() / pred["actual"] * 100 for m in MODELS}
     return pd.DataFrame(rel).groupby(pred.index.year).mean()
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_model_logic.py + test_app.py
 def test_summary(m: pd.DataFrame) -> dict[str, str]:
     """Numbers for the sentence under the test chart, rounded as in the table.
 
@@ -279,30 +293,37 @@ def test_summary(m: pd.DataFrame) -> dict[str, str]:
             "gain": f"{(1 - rf / n20) * 100:.0f}", "vs60": vs60}
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_model_logic.py + test_app.py
 def risk_level(swing: float, history_swings: pd.Series) -> str:
     """"Low" / "Normal" / "High": forecast against the thirds of the past actual swings."""
     lo, hi = history_swings.quantile(list(LEVEL_QUANTILES))
     return LEVELS[0] if swing < lo else LEVELS[2] if swing > hi else LEVELS[1]
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_model_logic.py + test_app.py
 def run(inp: Inputs) -> dict:
     """Everything the pages need: test results, importance and today's forecast.
 
     The forecast for today uses a forest trained on all rows whose target is
     already known (up to HORIZON trading days before the newest price).
     """
+    # Inputs and target; too little history means no forecast.
     X, y = build_features(inp)
     if X.empty or y.dropna().size < 500:
         return {}
+    # Out-of-sample test: walk forward through the years.
     started = time.perf_counter()
     pred, imp = walk_forward(X, y)
+    # Final model on all labelled days, then the forecast for the newest day.
     lab = X.join(y).dropna()
     rf = _forest().fit(lab[list(FEATURES)], _target(lab, lab[y.name]))
     today = X.iloc[[-1]]
     vol = float(_predict(rf, today)[0])
     history = swing_from_vol(lab[y.name])
     swing = float(swing_from_vol(vol))
+    # Risk level: today's swing against the thirds of all past swings.
     lo, hi = history.quantile(list(LEVEL_QUANTILES))
+    # Everything the page needs in one dict.
     return {
         "as_of": X.index[-1], "trained_until": lab.index[-1], "train_rows": len(lab),
         "first_row": X.index[0], "vol": vol, "swing": swing,

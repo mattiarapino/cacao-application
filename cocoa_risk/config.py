@@ -75,6 +75,7 @@ NAV_ITEMS: list[dict[str, str]] = [
 ]
 
 # ---------- Data layer (R2) ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; checked in test_foundation.py + test_consistency.py
 # The SQLite database with all data. It is part of the submission, so the app
 # also runs without internet.
 DATA_DIR: Path = BASE_DIR / "data"

@@ -23,6 +23,7 @@ import requests
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 FIXTURES = BASE_DIR / "tests" / "fixtures"
+# GenAI: generated (Claude) from team spec; run and checked by the team on Mattia's Mac
 FIXTURES.mkdir(parents=True, exist_ok=True)
 
 TIMEOUT = 30  # seconds per request
@@ -31,6 +32,7 @@ TODAY = date.today()
 results: list[dict] = []
 
 
+# GenAI: generated (Claude) from team spec; run and checked by the team on Mattia's Mac
 def report(source: str, ok: bool, first=None, last=None, rows: int = 0, note: str = "") -> None:
     """Store and print the result of one source."""
     row = {"source": source, "ok": "yes" if ok else "NO", "first": str(first or ""),
@@ -40,6 +42,7 @@ def report(source: str, ok: bool, first=None, last=None, rows: int = 0, note: st
           f"rows={rows:<7} {note}", flush=True)
 
 
+# GenAI: generated (Claude) from team spec; run and checked by the team on Mattia's Mac
 def get(url: str, **params) -> requests.Response:
     """GET with timeout and a clear error for HTTP status codes >= 400."""
     response = requests.get(url, params=params or None, timeout=TIMEOUT)
@@ -47,6 +50,7 @@ def get(url: str, **params) -> requests.Response:
     return response
 
 
+# GenAI: generated (Claude) from team spec; run and checked by the team on Mattia's Mac
 def run(source: str, func) -> None:
     """Run one check; any exception becomes an error line instead of a crash."""
     try:
@@ -69,8 +73,10 @@ FRED_IDS = {
 }
 
 
+# GenAI: generated (Claude) from team spec; run and checked by the team on Mattia's Mac
 def check_fred(series_id: str, label: str) -> None:
     """Download one FRED series as CSV, save the head as a test fixture, report its range."""
+    # Download, keep the first 40 lines as a test fixture, then report the range.
     text = get("https://fred.stlouisfed.org/graph/fredgraph.csv", id=series_id).text
     (FIXTURES / f"fred_{series_id}.csv").write_text("\n".join(text.splitlines()[:40]) + "\n")
     df = pd.read_csv(io.StringIO(text))
@@ -82,10 +88,12 @@ def check_fred(series_id: str, label: str) -> None:
 
 
 # ---------- yfinance ----------
+# GenAI: generated (Claude) from team spec; run and checked by the team on Mattia's Mac
 def check_yahoo(ticker: str, label: str) -> None:
     """Load the daily history of a ticker through yfinance and save the first rows as a fixture."""
     import yfinance as yf
 
+    # Full history since 2000; the first 30 rows become a test fixture.
     hist = yf.Ticker(ticker).history(start="2000-01-01", interval="1d", auto_adjust=False)
     if hist.empty:
         raise ValueError("empty answer")
@@ -104,8 +112,10 @@ POINTS = {  # name: (lat, lon)
 }
 
 
+# GenAI: generated (Claude) from team spec; run and checked by the team on Mattia's Mac
 def check_open_meteo() -> None:
     """Ask Open-Meteo for the last 60 days at all weather points in one request."""
+    # All six locations in one request for the last 60 days.
     lats = ",".join(str(p[0]) for p in POINTS.values())
     lons = ",".join(str(p[1]) for p in POINTS.values())
     start = (TODAY - timedelta(days=60)).isoformat()
@@ -113,6 +123,7 @@ def check_open_meteo() -> None:
                end_date=TODAY.isoformat(), daily="precipitation_sum,temperature_2m_mean",
                timezone="GMT").json()
     (FIXTURES / "open_meteo_daily.json").write_text(json.dumps(data)[:20000])
+    # Report the range of the first location; the newest days are still empty.
     first = data[0]["daily"]
     rain = pd.Series(first["precipitation_sum"], index=first["time"])
     valid = rain.dropna()
@@ -121,6 +132,7 @@ def check_open_meteo() -> None:
            f"{len(data)} points in one call; last {len(rain) - len(valid)} days still empty (delay)")
 
 
+# GenAI: generated (Claude) from team spec; run and checked by the team on Mattia's Mac
 def check_open_meteo_history() -> None:
     """Long history for the 1991-2020 norm: one point, one block of 10 years."""
     data = get(METEO_URL, latitude=5.79, longitude=-6.61, start_date="1991-01-01",
@@ -130,8 +142,10 @@ def check_open_meteo_history() -> None:
            data["daily"]["time"][-1], len(rain), "10-year block works for the norm")
 
 
+# GenAI: generated (Claude) from team spec; run and checked by the team on Mattia's Mac
 def check_soil_moisture() -> None:
     """Soil moisture: try daily first, then hourly."""
+    # Try daily soil moisture first; if it is missing, fall back to hourly values.
     start = (TODAY - timedelta(days=30)).isoformat()
     end = (TODAY - timedelta(days=7)).isoformat()
     try:
@@ -150,6 +164,7 @@ def check_soil_moisture() -> None:
 
 
 # ---------- NOAA RONI ----------
+# GenAI: generated (Claude) from team spec; run and checked by the team on Mattia's Mac
 def check_roni() -> None:
     """Read NOAA's RONI text file and keep its first and last lines as a fixture."""
     text = get("https://www.cpc.ncep.noaa.gov/data/indices/RONI.ascii.txt").text
@@ -161,8 +176,10 @@ def check_roni() -> None:
 
 
 # ---------- CFTC (round 2) ----------
+# GenAI: generated (Claude) from team spec; run and checked by the team on Mattia's Mac
 def check_cftc() -> None:
     """Query the CFTC Socrata API for the cocoa contract (code 073732)."""
+    # Cocoa contract 073732, newest reports first.
     rows = get("https://publicreporting.cftc.gov/resource/6dca-aqww.json",
                **{"cftc_contract_market_code": "073732",
                   "$order": "report_date_as_yyyy_mm_dd DESC", "$limit": "2000"}).json()
@@ -175,8 +192,10 @@ def check_cftc() -> None:
 
 
 # ---------- NY Fed GSCPI (round 2) ----------
+# GenAI: generated (Claude) from team spec; run and checked by the team on Mattia's Mac
 def check_gscpi() -> None:
     """Download the GSCPI Excel file of the NY Fed and list its sheets."""
+    # Excel file of the index; stored as a fixture and read with calamine.
     url = ("https://www.newyorkfed.org/medialibrary/research/interactives/gscpi/"
            "downloads/gscpi_data.xlsx")
     content = get(url).content

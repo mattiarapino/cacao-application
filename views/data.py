@@ -47,11 +47,13 @@ SQUARE = {"ok": "crt-sq crt-sq--ok", "wait": "crt-sq crt-sq--wait", "fail": "crt
           "none": "crt-sq crt-sq--wait"}
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _local(ts: datetime) -> datetime:
     """UTC time stamp from the update log in Swiss time (config.LOCAL_TZ)."""
     return ts.astimezone(ZoneInfo(config.LOCAL_TZ))
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _when(ts: datetime | None) -> str:
     """"24 Nov 2026, 22:29" in Swiss time."""
     if ts is None:
@@ -60,17 +62,21 @@ def _when(ts: datetime | None) -> str:
     return f"{fmt_day(t.date())}, {t:%H:%M}"
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _md_italics(text: str) -> str:
     """APA entries mark titles with *...*; as HTML they become <i>...</i>."""
     return re.sub(r"\*(.+?)\*", r"<i>\1</i>", escape(text))
 
 
 # ---------- Data (cached in queries) ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _overview() -> pd.DataFrame:
     """data_overview plus the freshness status of each series."""
+    # Catalog overview from the database; empty database: nothing to add.
     o = queries.data_overview().copy()
     if o.empty:
         return o
+    # Status per series: newest value against the publication delay and the last run.
     log = queries.last_update_run()["rows"].set_index("source")
     status = []
     for _, r in o.iterrows():
@@ -86,14 +92,17 @@ def _overview() -> pd.DataFrame:
 
 
 # ---------- 1. Head ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def render_head() -> None:
     """Kicker, title and one sentence (R1)."""
     ui.page_head(txt.KICKER, txt.TITLE, txt.INTRO)
 
 
 # ---------- 2. Pipeline ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _pipeline_html(summary: dict, overview: pd.DataFrame, selected: str | None) -> str:
     """Sources -> database -> pages as HTML with SVG lines (no JavaScript)."""
+    # Providers on the left, pages on the right; pages not built yet are drawn faded.
     provs = list(catalog.PROVIDER_NAMES)
     usage = dl.page_usage(catalog.SERIES_PAGES, [p for p, _ in PIPE_PAGES])
     built = {item.get("url_path", "home") for item in config.NAV_ITEMS}
@@ -103,6 +112,7 @@ def _pipeline_html(summary: dict, overview: pd.DataFrame, selected: str | None) 
     ys_left = [height * (i + 0.5) / len(provs) for i in range(len(provs))]
     ys_right = [height * (i + 0.5) / len(PIPE_PAGES) for i in range(len(PIPE_PAGES))]
     mid = height / 2
+    # Curved lines from every provider into the database and from it to every page.
     paths = []
     for p, y in zip(provs, ys_left):
         cls = "crt-pipe__line crt-pipe__line--on" if p == selected else "crt-pipe__line"
@@ -110,6 +120,7 @@ def _pipeline_html(summary: dict, overview: pd.DataFrame, selected: str | None) 
     for (p, _), y in zip(PIPE_PAGES, ys_right):
         cls = "crt-pipe__line" + (" crt-pipe__line--off" if p not in built else "")
         paths.append(f'<path class="{cls}" d="M59 {mid:.0f} C64 {mid:.0f} 63 {y:.0f} 68 {y:.0f}"/>')
+    # SVG lines, provider and page labels, database tile in the middle.
     svg = (f'<svg class="crt-pipe__svg" viewBox="0 0 100 {height}" preserveAspectRatio="none" '
            f'aria-hidden="true">{"".join(paths)}</svg>')
     left = "".join(
@@ -136,22 +147,26 @@ def _pipeline_html(summary: dict, overview: pd.DataFrame, selected: str | None) 
             f'<div class="crt-pipe__col crt-pipe__col--r">{right}</div></div>')
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _provider_changed() -> None:
     """Provider and topic filter exclude each other: picking a provider resets the topic."""
     if st.session_state.get(PROVIDER_KEY):
         st.session_state[TOPIC_KEY] = "All"
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _topic_changed() -> None:
     """Picking a topic clears the provider filter (see _provider_changed)."""
     if st.session_state.get(TOPIC_KEY) not in (None, "All"):
         st.session_state[PROVIDER_KEY] = None
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 @ui.safe_section
 def render_pipeline(overview: pd.DataFrame) -> None:
     """Section 2: sources -> database -> pages, status of the last update, provider filter (R2-S4)."""
     with ui.section(txt.PIPE_TITLE, txt.PIPE_TEXT, "data-pipe"):
+        # Pipeline drawing, then one sentence on the last update run.
         summary = queries.db_summary()
         selected = st.session_state.get(PROVIDER_KEY)
         st.html(_pipeline_html(summary, overview, selected))
@@ -165,11 +180,13 @@ def render_pipeline(overview: pd.DataFrame) -> None:
             status = (txt.PIPE_OK.format(n=n, when=_when(last_run)) if not bad
                       else txt.PIPE_BAD.format(bad=bad, n=n, when=_when(last_run)))
         st.html(f'<p class="crt-explain">{escape(status)} {escape(txt.PIPE_RULE)}</p>')
+        # Provider filter; it also filters the coverage chart and the table below.
         st.pills(txt.PIPE_FILTER, list(catalog.PROVIDER_NAMES), key=PROVIDER_KEY,
                  format_func=catalog.PROVIDER_NAMES.get, on_change=_provider_changed)
 
 
 # ---------- 3. Update ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _results_from_log() -> list[update.UpdateResult]:
     """Rebuild the last run's results from the update_log table (after a restart or reload)."""
     rows = queries.last_update_run()["rows"]
@@ -179,6 +196,7 @@ def _results_from_log() -> list[update.UpdateResult]:
             for _, r in rows.iterrows() if r["source"] in names]
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 @ui.safe_section
 def render_update(overview: pd.DataFrame) -> None:
     """Section 3: update button and the result per source, grouped by provider (R2-S5).
@@ -187,6 +205,7 @@ def render_update(overview: pd.DataFrame) -> None:
     in the log, so the table is never empty after a fresh start.
     """
     with ui.section(txt.UP_TITLE, txt.UP_TEXT, "data-update"):
+        # Update button with the time of the last update next to it.
         last = queries.freshness()["last_update"]
         with st.container(horizontal=True, vertical_alignment="center", gap="medium"):
             clicked = st.button(txt.UP_BUTTON, key="crt-data-update", type="primary",
@@ -196,6 +215,7 @@ def render_update(overview: pd.DataFrame) -> None:
         if clicked:
             update_ui.run_update()
             st.rerun()  # pipeline, table and header show the new state
+        # Results of this session, otherwise of the last logged run.
         results = st.session_state.get(update_ui.RESULTS_KEY)
         if not results:
             results = _results_from_log()
@@ -204,6 +224,7 @@ def render_update(overview: pd.DataFrame) -> None:
         if not results:
             ui.empty_state(txt.NO_DATA)
             return
+        # One row per provider, a summary sentence and the full log in an expander.
         groups = dl.group_results(results, overview)
         head = "".join(f"<th>{escape(h)}</th>" for h in txt.UP_COLUMNS)
         body = "".join(
@@ -218,6 +239,7 @@ def render_update(overview: pd.DataFrame) -> None:
 
 
 # ---------- 4. Coverage ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _coverage_figure(o: pd.DataFrame, open_id: str | None) -> go.Figure:
     """Gantt-like bars from the first to the last value of each series, coloured by freshness."""
     o = o.dropna(subset=["first", "last"]).iloc[::-1]
@@ -245,10 +267,12 @@ def _coverage_figure(o: pd.DataFrame, open_id: str | None) -> go.Figure:
     return fig
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 @ui.safe_section
 def render_coverage(o: pd.DataFrame) -> None:
     """Section 4: how far back each data set goes; a click on a bar opens its details."""
     with ui.section(txt.COV_TITLE, txt.COV_TEXT, "data-cover"):
+        # Topic filter (the provider filter from above wins if set).
         topics = ["All", *dl.TOPICS]
         st.session_state.setdefault(TOPIC_KEY, "All")
         topic = st.pills(txt.COV_TOPIC, topics, key=TOPIC_KEY, on_change=_topic_changed) or "All"
@@ -262,6 +286,7 @@ def render_coverage(o: pd.DataFrame) -> None:
         if shown.empty:
             ui.empty_state(txt.TAB_NONE)
             return
+        # Coverage chart; a click on a bar opens the detail of that series below.
         event = st.plotly_chart(_coverage_figure(shown, st.session_state.get(OPEN_KEY)),
                                 width="stretch", key=COVER_KEY, config=charts.CHART_CONFIG,
                                 theme=None, on_select="rerun", selection_mode="points")
@@ -272,6 +297,7 @@ def render_coverage(o: pd.DataFrame) -> None:
             st.session_state[OPEN_KEY] = picked
             st.session_state.pop(TABLE_KEY, None)  # the click wins over an old table row
             st.rerun()
+        # Legend of the status colours and the source line.
         legend = " ".join(f'<span><span class="{SQUARE[k]}"></span>{escape(t)}</span>'
                           for k, t in txt.COV_LEGEND)
         st.html(f'<p class="crt-legendrow">{legend}</p>')
@@ -279,8 +305,10 @@ def render_coverage(o: pd.DataFrame) -> None:
 
 
 # ---------- 5. Table and details ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _mini_figure(s: pd.Series, unit: str) -> go.Figure:
     """Small sparkline of the last values, with the latest value written at the end."""
+    # Last years as a line, the newest value as a labelled point.
     fig = go.Figure(go.Scatter(x=s.index, y=s.values, mode="lines",
                                line={"color": C["main"], "width": 1.5},
                                hovertemplate=f"%{{x|%b %Y}} · %{{y:,.2f}} {unit}<extra></extra>"))
@@ -288,6 +316,7 @@ def _mini_figure(s: pd.Series, unit: str) -> go.Figure:
                              text=[f"{s.values[-1]:,.2f}".rstrip("0").rstrip(".")],
                              textposition="middle left", marker={"color": C["main"], "size": 6},
                              hoverinfo="skip"))
+    # Small chart without axes.
     charts.base_layout(fig, height=110, hovermode="closest")
     fig.update_xaxes(visible=False)
     fig.update_yaxes(visible=False)
@@ -295,8 +324,10 @@ def _mini_figure(s: pd.Series, unit: str) -> go.Figure:
     return fig
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _detail(o: pd.DataFrame, series_id: str) -> None:
     """Detail box of one series: reason, unit, publication lag, gaps, pages and a mini chart."""
+    # Catalog entry and the pages that use this series.
     row = o[o["series_id"] == series_id]
     if row.empty:
         return
@@ -304,6 +335,7 @@ def _detail(o: pd.DataFrame, series_id: str) -> None:
     s = catalog.SERIES_BY_ID[series_id]
     built = {item.get("url_path", "home"): item["title"] for item in config.NAV_ITEMS}
     used = ", ".join(built[p] for p in r["pages"] if p in built) or "–"
+    # Detail box: title, facts table, small chart and a link to the source.
     with st.container(key="crt-data-detail"):
         st.html(f'<p class="crt-detail__title">{escape(s.name)} · {escape(dl.STATUS_TEXT[r["state"]])}</p>'
                 '<dl class="crt-detail">'
@@ -320,10 +352,12 @@ def _detail(o: pd.DataFrame, series_id: str) -> None:
         st.link_button(txt.DET_LINK, s.source_url, icon=":material/open_in_new:")
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 @ui.safe_section
 def render_overview(o: pd.DataFrame) -> None:
     """Section 5: searchable table of all data sets; selecting a row opens its details (R2-S7)."""
     with ui.section(txt.TAB_TITLE, txt.TAB_TEXT, "data-table"):
+        # Search field; provider and topic filters come from the sections above.
         search = st.text_input(txt.TAB_SEARCH, key=SEARCH_KEY, placeholder=txt.TAB_SEARCH_PH,
                                width=320)
         provider = st.session_state.get(PROVIDER_KEY)
@@ -333,6 +367,7 @@ def render_overview(o: pd.DataFrame) -> None:
         if table.empty:
             ui.empty_state(txt.TAB_NONE)
         else:
+            # Table with one selectable row; a selected row opens its detail.
             event = st.dataframe(
                 table.drop(columns="series_id"), hide_index=True, width="stretch", key=TABLE_KEY,
                 height=35 * (len(table) + 1) + 3,  # all rows visible, no inner scrolling
@@ -350,8 +385,10 @@ def render_overview(o: pd.DataFrame) -> None:
 
 
 # ---------- 6. Quality ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _xcheck_figure(xc: pd.DataFrame) -> go.Figure:
     """Monthly gap between CC=F and the IMF price in %; gaps above 10 % are highlighted."""
+    # Monthly difference to the IMF price; bars beyond ±10 % are dark.
     big = xc["diff_pct"].abs() > 10
     fig = go.Figure(go.Bar(x=xc["month"], y=xc["diff_pct"],
                            marker={"color": [C["main"] if b else C["minor"] for b in big]},
@@ -363,6 +400,7 @@ def _xcheck_figure(xc: pd.DataFrame) -> go.Figure:
     return fig
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _points_figure(points: pd.DataFrame) -> go.Figure:
     """The weather points as a tiny lon/lat scatter, split by country."""
     fig = go.Figure()
@@ -384,10 +422,12 @@ def _points_figure(points: pd.DataFrame) -> go.Figure:
     return fig
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 @ui.safe_section
 def render_quality(o: pd.DataFrame) -> None:
     """Section 6: three quality checks: price cross-check, weather points, last update log (R2-S3)."""
     with ui.section(txt.Q_TITLE, txt.Q_TEXT, "data-quality", boxed=False):
+        # Three boxes: cross-check with the IMF, weather locations, update log.
         cols = st.columns(3, gap="small")
         with cols[0], st.container(key="crt-box-data-q1", height="stretch"):
             st.html(f'<p class="crt-settings__title">{txt.Q_XCHECK}</p>')
@@ -430,11 +470,13 @@ def render_quality(o: pd.DataFrame) -> None:
 
 
 # ---------- 7. Export ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _export_choices() -> dict[str, str]:
     """Series offered for the CSV export: IMF cocoa plus the series of the Compare page."""
     return {"imf_cocoa": catalog.SERIES_BY_ID["imf_cocoa"].name, **queries.compare_choices()}
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _period_changed(first: date, last: date) -> None:
     """A quick pick (e.g. 5Y) fills both date fields."""
     code = st.session_state.get(EX_PERIOD_KEY)
@@ -443,11 +485,13 @@ def _period_changed(first: date, last: date) -> None:
             dl.export_period(code, last, first)
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _dates_changed() -> None:
     """A date typed by hand replaces the quick pick."""
     st.session_state[EX_PERIOD_KEY] = None  # an own date replaces the quick pick
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 @st.fragment
 def render_export() -> None:
     """Section 7: pick series and period, preview and download them as one CSV (R4-S6).
@@ -455,11 +499,13 @@ def render_export() -> None:
     Runs as a fragment, so changing the choice does not rerun the whole page.
     """
     try:
+        # Export section; no data means nothing to export.
         with ui.section(txt.EX_TITLE, txt.EX_TEXT, "data-export"):
             summary = queries.db_summary()
             if summary["last"] is None:
                 ui.empty_state(txt.NO_DATA)
                 return
+            # Choice of series and period (presets or own dates).
             first, last = date(1950, 1, 1), summary["last"]  # 1950 = oldest data (RONI)
             choices = _export_choices()
             st.session_state.setdefault(EX_SERIES_KEY, txt.EX_DEFAULT)
@@ -477,10 +523,12 @@ def render_export() -> None:
                 end = st.date_input(txt.EX_TO, key=EX_TO_KEY, format="DD.MM.YYYY",
                                     min_value=first, max_value=last, width=150,
                                     on_change=_dates_changed)
+            # Check the choice; show a short message if something is missing.
             problem = dl.validate_export(picked, start, end)
             if problem:
                 st.error(problem, icon=":material/error:") if picked else st.info(problem)
                 return
+            # Wide table of the chosen series, preview and CSV download.
             wide = queries.series(tuple(picked), start, end, "absolute")
             table = dl.export_table(wide, {i: queries.series_label(i) for i in picked})
             if table.empty:
@@ -497,6 +545,7 @@ def render_export() -> None:
 
 
 # ---------- 8. Limits ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 @ui.safe_section
 def render_limits() -> None:
     """Section 8: what the tool cannot do (R1-S2); publication lags come from the catalog."""
@@ -509,6 +558,7 @@ def render_limits() -> None:
         st.html(f'<ul class="crt-limits">{items}</ul>')
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _jump_to_limits() -> None:
     """The footer link "Limits & sources" opens this page with ?jump=limits (decision D7)."""
     if st.query_params.get("jump") != "limits":
@@ -520,6 +570,7 @@ def _jump_to_limits() -> None:
 
 
 # ---------- 9. References ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _page_sources() -> dict[str, str]:
     """Source code of each page (view + its content module), to find the cited keys."""
     out = {}
@@ -537,6 +588,7 @@ def _page_sources() -> dict[str, str]:
     return out
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _used_on(key: str, usage: dict[str, list[str]]) -> str:
     """Pages that cite a reference; tools like Streamlit get a fixed label instead."""
     special = {"streamlit": txt.USED_WHOLE_APP, "claude": txt.USED_CODE, "yfinance": "Data (update)"}
@@ -546,10 +598,12 @@ def _used_on(key: str, usage: dict[str, list[str]]) -> str:
     return ", ".join(pages) or "Data"
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 @ui.safe_section
 def render_references() -> None:
     """Section 9: full APA 7 reference list with filter, copy box and the weather points (R1-S3)."""
     ui.anchor("references")
+    # Glossary of terms, then the reference list with a filter by kind.
     with ui.section(txt.REF_TITLE, txt.REF_TEXT.format(
             example=references.parenthetical("yahoo_ccf")), "data-refs", boxed=False):
         terms = "".join(f"<div><b>{escape(t)}</b><span>{escape(x)}</span></div>"
@@ -561,6 +615,7 @@ def render_references() -> None:
         st.session_state.setdefault(REF_KEY, "all")
         kind = st.pills("Show", list(txt.REF_KINDS), format_func=txt.REF_KINDS.get, key=REF_KEY,
                         label_visibility="collapsed") or "all"
+        # References of the chosen kind, with the pages that cite them.
         refs = [r for r in references.REFERENCES if kind == "all" or r.kind == kind]
         usage = dl.reference_usage([r.key for r in refs], _page_sources())
         st.html(f'<p class="crt-source">{escape(txt.REF_COUNT.format(shown=len(refs), total=len(references.REFERENCES)))}</p>')
@@ -570,6 +625,7 @@ def render_references() -> None:
             for r in refs)
         head = "".join(f"<span>{escape(h)}</span>" for h in txt.REF_HEAD)
         st.html(f'<div class="crt-refs"><div class="crt-refs__head">{head}</div><ol>{rows}</ol></div>')
+        # Plain-text version to copy and the table of weather locations.
         with st.expander(txt.REF_COPY):
             plain = "\n".join(references.entry(r.key).format(retrieved=retrieved).replace("*", "")
                               for r in refs)
@@ -582,8 +638,10 @@ def render_references() -> None:
             st.html(f'<p class="crt-source">{escape(txt.REF_POINTS_TEXT)}</p>')
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def main() -> None:
     """Build the page in mockup order; sections that need data are skipped on an empty database."""
+    # Sections in page order; without data only pipeline, update, limits and sources.
     render_head()
     _jump_to_limits()
     o = _overview()
@@ -600,4 +658,5 @@ def main() -> None:
     render_references()
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 main()

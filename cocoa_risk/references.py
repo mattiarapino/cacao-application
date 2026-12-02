@@ -19,6 +19,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py + test_consistency.py
 @dataclass(frozen=True)
 class Reference:
     """One source.
@@ -42,6 +43,7 @@ class Reference:
 
 # Alphabetical by the full entry, as in an APA 7 reference list; works of the same
 # author by year, with "n.d." first (APA 7).
+# GenAI: generated (Claude) from team spec; team-reviewed; checked in test_foundation.py + test_consistency.py
 REFERENCES: tuple[Reference, ...] = (
     Reference(
         "claude", "Anthropic", "2026",
@@ -169,13 +171,16 @@ REFERENCES: tuple[Reference, ...] = (
 BY_KEY: dict[str, Reference] = {r.key: r for r in REFERENCES}
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py + test_consistency.py
 def _year_labels() -> dict[str, str]:
     """APA 7: several works of one author in one year get a, b, c in list order
     (alphabetical by title), e.g. Yahoo Finance 2026a, 2026b, 2026c."""
+    # Group references by author and year.
     groups: dict[tuple[str, str], list[str]] = {}
     for r in REFERENCES:
         groups.setdefault((r.author, r.year), []).append(r.key)
     labels = {}
+    # Same author and year: add a, b, c ... (APA 7), otherwise only the year.
     for (_, year), keys in groups.items():
         for i, k in enumerate(keys):
             sep = "-" if year == "n.d." else ""
@@ -186,6 +191,7 @@ def _year_labels() -> dict[str, str]:
 YEAR_LABEL: dict[str, str] = _year_labels()
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py + test_consistency.py
 def entry(key: str) -> str:
     """Full APA 7 entry with the year letter, still with "{retrieved}" to fill in."""
     ref = BY_KEY[key]
@@ -195,11 +201,13 @@ def entry(key: str) -> str:
     return ref.full.replace(f"({ref.year}", f"({label}", 1)
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py + test_consistency.py
 def short(key: str) -> str:
     """Short citation in running text: "yahoo_ccf" -> "Yahoo Finance (2026c)"."""
     return f"{BY_KEY[key].author} ({YEAR_LABEL[key]})"
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py + test_consistency.py
 def parenthetical(key: str) -> str:
     """Short citation in brackets: "icco_2025" -> "International Cocoa Organization, 2025"."""
     return f"{BY_KEY[key].author}, {YEAR_LABEL[key]}"

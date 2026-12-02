@@ -7,11 +7,12 @@ Written with the help of Claude (Anthropic), see docs/ai_log.md.
 """
 from __future__ import annotations
 
+# GenAI: texts drafted with Claude from team spec; wording reviewed and edited by the team
 KICKER: str = "Own machine learning model"
 TITLE: str = "Risk signal: how much will the cocoa price swing next month?"
 INTRO: str = ("Our own model reads price, weather, climate and market data and forecasts how "
-              "strongly the cocoa price will move over the next 20 trading days. It is tested "
-              "honestly against simple rules of thumb.")
+              "strongly the cocoa price will move over the next 20 trading days. It is checked "
+              "against simple rules of thumb.")
 STEPS: list[tuple[str, str, str]] = [
     ("crt-model-today", "Forecast", "Risk next month"),
     ("crt-model-history", "Over time", "Forecast vs. reality"),
@@ -44,8 +45,9 @@ LEVEL_SENTENCE: dict[str, str] = {
 }
 ZONE_EXTRA: str = ("Zones: thirds of all actual 20-day swings since {first}. The rule "
                    "\"like the last 20 days\" would say {naive}.")
-TODAY_LIMIT: str = ("A forecast of the size of the move, not of its direction. Based on past "
-                    "patterns: not a guarantee and not investment advice.")
+TODAY_LIMIT: str = ("The model forecasts the magnitude of potential price movements, not their "
+                    "direction. It is based on historical patterns and provides neither a "
+                    "guarantee nor investment advice.")
 
 # 2. How it works
 HOW_TITLE: str = "How the model works"
@@ -80,7 +82,7 @@ RETRAINED: str = "Model trained again on the current data."
 
 # 3. History
 HIST_TITLE: str = "Forecast and actual swing over time"
-HIST_TEXT: str = ("Top: cocoa price. Bottom: what the model forecast on each day, using only "
+HIST_TEXT: str = ("Top: cocoa price.\nBottom: what the model forecast on each day, using only "
                   "data known on that day, against the swing that actually followed.")
 HIST_FORECAST: str = "Model forecast"
 HIST_ACTUAL: str = "Actual swing"

@@ -11,6 +11,7 @@ import pytest
 from cocoa_risk import db, queries
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 @pytest.fixture
 def filled_db(temp_db):
     """A tiny database: 3 years of prices, FX, weather, RONI, sugar."""
@@ -37,36 +38,48 @@ def filled_db(temp_db):
     return temp_db
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def test_price_in_chf_uses_the_exchange_rate(filled_db):
+    """Price in chf uses the exchange rate."""
     usd = queries.price(currency="USD")
     chf = queries.price(currency="CHF")
     assert chf["close"].iloc[-1] == pytest.approx(usd["close"].iloc[-1] * 0.8)
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def test_price_period_filter(filled_db):
+    """price returns only the days of the chosen period."""
     df = queries.price(date(2026, 11, 1), date(2026, 11, 20))
     assert df["date"].min() >= pd.Timestamp("2026-11-01")
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def test_cross_check_with_imf(filled_db):
+    """Cross check with imf."""
     df = queries.price_vs_imf()
     assert {"month", "ccf_mean", "imf", "diff_pct"} <= set(df.columns)
     assert len(df) > 20
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def test_rain_anomaly_shows_dry_period(filled_db):
+    """Rain anomaly shows dry period."""
     w = queries.weather("CIV", "rain")
     assert w["anomaly"].iloc[-1] == pytest.approx(-50, abs=1)  # half of normal rain
     both = queries.weather("both", "rain")
     assert both["anomaly"].iloc[-1] == pytest.approx(-25, abs=1)
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def test_enso_has_phases(filled_db):
+    """enso adds the phase to every month."""
     e = queries.enso()
     assert e["phase"].iloc[-1] == "El Niño" and e["phase"].iloc[0] == "La Niña"
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def test_series_index_starts_at_100_and_skips_negative_series(filled_db):
+    """Series index starts at 100 and skips negative series."""
     df = queries.series(("cocoa_close", "sugar", "roni"), date(2025, 1, 1), None, "index")
     assert df["cocoa_close"].iloc[0] == pytest.approx(100)
     assert df["sugar"].dropna().iloc[0] == pytest.approx(100)
@@ -74,13 +87,17 @@ def test_series_index_starts_at_100_and_skips_negative_series(filled_db):
     assert (pd.to_datetime(df["date"]).dt.day_of_week < 5).all()
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def test_correlations_return_one_row_per_series(filled_db):
+    """Correlations return one row per series."""
     c = queries.correlations(("cocoa_close", "sugar", "roni"))
     assert c["series_id"].tolist() == ["sugar", "roni"]
     assert c["months"].min() > 10
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def test_kpis(filled_db):
+    """kpis returns price, 1-month change, rain, El Niño and exchange rate."""
     k = queries.kpis()
     assert k["price"] == pytest.approx(6000)
     assert k["change_1m_pct"] > 0
@@ -89,30 +106,40 @@ def test_kpis(filled_db):
     assert k["chf_per_usd"] == 0.8
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def test_data_overview_lists_every_catalog_series(filled_db):
+    """Data overview lists every catalog series."""
     o = queries.data_overview()
     assert len(o) == 15
     row = o.set_index("series_id").loc["cocoa_close"]
     assert row["status"] == "ok" and row["rows"] > 700
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def test_freshness(filled_db):
+    """freshness reports the last update and whether the data is stale."""
     f = queries.freshness()
     assert f["age_days"] == 0 and not f["is_stale"]
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def test_freshness_without_any_update(temp_db):
+    """Freshness without any update."""
     assert queries.freshness()["is_stale"] is True
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def test_purchases_newest_first(filled_db):
+    """purchases returns the newest purchase first."""
     db.add_purchase("2026-01-10", 10, 5000)
     db.add_purchase("2026-03-10", 20, 5200)
     assert queries.purchases()["quantity_t"].tolist() == [20, 10]
 
 
 # ---------- Compare page (plan Compare 8.2) ----------
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def test_compare_monthly_complete_months_and_rain_in_mm(filled_db):
+    """Compare monthly complete months and rain in mm."""
     from cocoa_risk import config
     m = queries.compare_monthly()
     assert list(m.columns) == list(config.COMPARE_IDS)
@@ -123,13 +150,16 @@ def test_compare_monthly_complete_months_and_rain_in_mm(filled_db):
     assert m.loc["2026-09-01", "sugar"] == pytest.approx(20)
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def test_compare_daily_rain_as_mm_vs_normal_on_weekdays(filled_db):
+    """Compare daily rain as mm vs normal on weekdays."""
     wide = queries.compare_daily(("rain_CIV", "sugar"), date(2026, 10, 1), date(2026, 11, 20))
     assert list(wide.columns) == ["cocoa_close", "rain_CIV", "sugar"]
     assert (wide.index.day_of_week < 5).all()
     assert wide["rain_CIV"].iloc[-1] == pytest.approx(30 * 2.5 - 30 * 5)  # −75 mm
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def test_compare_crosses_zero_matches_the_real_data():
     """Exactly the series listed in COMPARE_CROSSES_ZERO have values ≤ 0 (real database)."""
     from cocoa_risk import config
@@ -140,7 +170,9 @@ def test_compare_crosses_zero_matches_the_real_data():
     assert crosses == set(config.COMPARE_CROSSES_ZERO)
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def test_close_on_uses_the_last_trading_day(temp_db):
+    """Close on uses the last trading day."""
     db.upsert(pd.DataFrame({"date": ["2026-11-19", "2026-11-20"], "close": [5300.0, 5400.0]}),
               "prices")
     assert queries.close_on(date(2026, 11, 21)) == (date(2026, 11, 20), 5400.0)  # Saturday

@@ -13,6 +13,7 @@ from cocoa_risk import catalog
 PAGE: str = "views/compare.py"
 
 # ---------- Head ----------
+# GenAI: texts drafted with Claude from team spec; wording reviewed and edited by the team
 KICKER: str = "Compare"
 TITLE: str = "What moves with cocoa?"
 INTRO: str = (
@@ -21,9 +22,11 @@ INTRO: str = (
 )
 
 # ---------- The series ----------
+# GenAI: texts drafted with Claude from team spec; wording reviewed and edited by the team
 _CAT = catalog.SERIES_BY_ID
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py
 def _info(sid: str, short: str, unit: str, refs: tuple[str, ...], name: str | None = None) -> dict:
     """Display info of one series; the long name comes from the catalog unless given."""
     return {"name": name or _CAT[sid].name, "short": short, "unit": unit, "refs": refs}
@@ -59,6 +62,7 @@ REASONS["rain_CIV"] = REASONS["rain_GHA"] = (
 CROSSES_ZERO_HELP: str = "Crosses zero: shown on its own scale."
 
 # ---------- Settings ----------
+# GenAI: texts drafted with Claude from team spec; wording reviewed and edited by the team
 PERIODS: list[str] = ["1Y", "5Y", "10Y", "ALL"]
 DEFAULT_PERIOD: str = "5Y"
 MODES: dict[str, str] = {"index": "Indexed (start = 100)", "absolute": "Absolute values"}
@@ -67,6 +71,7 @@ DOWNLOAD_LABEL: str = "Export"
 DEFAULT_SERIES: list[str] = ["coffee", "fx_chf_per_usd", "rain_CIV"]
 
 # ---------- Chart 3 ----------
+# GenAI: texts drafted with Claude from team spec; wording reviewed and edited by the team
 MAIN_TITLE: str = "Cocoa against the series you picked"
 MAIN_TEXT: str = "Pick up to 3 series. Cocoa is always shown."
 PICK_TITLE: str = "Your comparison · up to 3 series"
@@ -85,6 +90,7 @@ LIMIT: str = "Correlation shows co-movement, not cause."
 MAIN_EXTRA: str = "Monthly and weekly values are carried forward to the trading days."
 
 # ---------- Episodes ----------
+# GenAI: texts drafted with Claude from team spec; wording reviewed and edited by the team
 EPI_TITLE: str = "When cocoa jumped, what did the rest do?"
 EPI_TEXT: str = ("Change of every series over a fixed episode. If cocoa moved with the wider "
                  "market, the bars would look alike.")
@@ -105,6 +111,7 @@ EPI_MISSING: str = "No data at the start or end of this episode: {names}."
 EPI_EXTRA: str = "Monthly means of the first and the last month."
 
 # ---------- Correlation ----------
+# GenAI: texts drafted with Claude from team spec; wording reviewed and edited by the team
 CORR_TITLE: str = "Does anything move with cocoa?"
 CORR_TEXT: str = ("Correlation of every series with cocoa over the chosen period, on monthly "
                   "averages. +1 = always moves together, 0 = no link, −1 = always moves opposite.")
@@ -135,6 +142,7 @@ SUPPLY_LINK: str = "Go to Supply & climate"
 SUPPLY_PAGE: str = "views/supply.py"
 
 # ---------- Detail ----------
+# GenAI: texts drafted with Claude from team spec; wording reviewed and edited by the team
 DETAIL_TITLE: str = "Look closer at one series"
 DETAIL_TEXT: str = ("Check one series in depth: month by month, with a time delay, and whether "
                     "the link holds over the years.")
@@ -152,6 +160,7 @@ CFTC_NOTE: str = ("Funds tend to follow the price trend, so this link likely run
 TOO_FEW: str = "Not enough common months for this series in the chosen period."
 
 # ---------- Good to know ----------
+# GenAI: texts drafted with Claude from team spec; wording reviewed and edited by the team
 KNOW_TITLE: str = "Good to know"
 KNOW_TEXT: str = (
     "Indexed means every line starts at 100 on the first day of the period, so 150 = +50 %. "

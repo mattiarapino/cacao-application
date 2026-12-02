@@ -34,6 +34,7 @@ ROLL_WINDOW = 60
 KNOWN_ROLL_DAYS: tuple[str, ...] = ("2024-05-16",)
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_yahoo.py
 def _history(ticker: str, start: date, end: date) -> pd.DataFrame:
     """Download daily prices of one ticker and clean the date index.
 
@@ -54,6 +55,7 @@ def _history(ticker: str, start: date, end: date) -> pd.DataFrame:
     return hist[~hist.index.duplicated(keep="last")].sort_index()
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_yahoo.py
 def flag_roll_jumps(close: pd.Series) -> pd.Series:
     """Mark days on which CC=F probably jumped because of a contract change (R2-S1).
 
@@ -88,6 +90,7 @@ def flag_roll_jumps(close: pd.Series) -> pd.Series:
     return flags
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_yahoo.py
 def fetch_cocoa(start: date, end: date) -> pd.DataFrame:
     """Download CC=F for [start, end] in the layout of the table "prices".
 
@@ -97,18 +100,22 @@ def fetch_cocoa(start: date, end: date) -> pd.DataFrame:
     Returns:
         DataFrame with date, open, high, low, close, volume, is_roll_jump.
     """
+    # Daily prices of the front-month cocoa future.
     hist = _history("CC=F", start, end)
     df = pd.DataFrame({
         "open": hist["Open"], "high": hist["High"], "low": hist["Low"],
         "close": hist["Close"], "volume": hist["Volume"],
     })
+    # Drop implausible prices, then flag the contract roll jumps.
     df = df[df["close"].between(PRICE_MIN, PRICE_MAX)]
     df["is_roll_jump"] = flag_roll_jumps(df["close"])
+    # Format for the database: whole-number volume, date as text.
     df["volume"] = df["volume"].fillna(0).astype("int64")
     df.insert(0, "date", df.index.strftime("%Y-%m-%d"))
     return df.reset_index(drop=True)
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_yahoo.py
 def fetch_series(series: Series, start: date, end: date) -> pd.DataFrame:
     """Download the closing price of a further ticker (e.g. a share) for series_values.
 
@@ -118,6 +125,7 @@ def fetch_series(series: Series, start: date, end: date) -> pd.DataFrame:
     Returns:
         DataFrame with date, series_id, value.
     """
+    # Closing prices only; zero or negative values are errors in the feed.
     hist = _history(series.remote_id, start, end)
     close = hist["Close"].dropna()
     close = close[close > 0]

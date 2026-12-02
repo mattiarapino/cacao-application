@@ -12,6 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_consistency.py + test_foundation.py
 @dataclass(frozen=True)
 class Fact:
     """One fixed number.
@@ -36,12 +37,13 @@ class Fact:
 # checked on 26.11.2026). The bulletin labels the 2022/23 column "Estimates".
 # All shares and changes on the pages are calculated from these tonnes
 # (supply_logic.share), so no rounded percentage is written down twice.
+# GenAI: generated (Claude); figures checked by the team against the cited sources
 ICCO_PRODUCTION: dict[str, dict[str, int]] = {
     "2022/23": {"CIV": 2241, "GHA": 654, "WORLD": 5016},
     "2023/24": {"CIV": 1674, "GHA": 449, "WORLD": 4368},
 }
 # How the share is written in running text, on Home and Supply alike.
-SHARE_TEXT: str = "about half"
+SHARE_TEXT: str = "more than half"
 
 # Harvest of Côte d'Ivoire and Ghana together, 2023/24 against 2022/23.
 HARVEST_DROP_CIV_GHA = Fact(

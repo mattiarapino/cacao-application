@@ -128,11 +128,13 @@ TABLE_KEYS: dict[str, tuple[str, ...]] = {
 
 
 # ---------- Connection ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_db.py + test_app.py
 def _db_path() -> Path:
     """Path of the database file, read at call time so tests can point it elsewhere."""
     return Path(config.DB_PATH)
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_db.py + test_app.py
 @contextmanager
 def connect() -> Iterator[sqlite3.Connection]:
     """Open a short-lived connection, commit on success, roll back on error, always close.
@@ -140,9 +142,11 @@ def connect() -> Iterator[sqlite3.Connection]:
     Yields:
         An open sqlite3 connection with foreign keys switched on.
     """
+    # Open (and if needed create) the database file next to the app.
     path = _db_path()
     path.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(path)
+    # Commit only if the whole block ran; any error undoes all its writes.
     try:
         conn.execute("PRAGMA foreign_keys = ON")
         yield conn
@@ -154,11 +158,13 @@ def connect() -> Iterator[sqlite3.Connection]:
         conn.close()
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_db.py + test_app.py
 def init_db() -> None:
     """Create all tables (if missing) and fill the weather locations and the catalog.
 
     Safe to call on every app start: existing data is never deleted.
     """
+    # Create all tables (idempotent), then sync the weather points from config.
     with connect() as conn:
         conn.executescript(SCHEMA)
         conn.executemany(
@@ -168,6 +174,7 @@ def init_db() -> None:
             [(p["point_id"], p["name"], p["country"], p["lat"], p["lon"])
              for p in config.WEATHER_POINTS],
         )
+        # Sync the series catalog, so new or renamed series reach the database on start.
         conn.executemany(
             "INSERT INTO series_catalog (series_id, name, unit, provider, remote_id, source_url, "
             "frequency, category, table_name, reason) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) "
@@ -182,11 +189,13 @@ def init_db() -> None:
 
 
 # ---------- Write ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_db.py + test_app.py
 def _count(conn: sqlite3.Connection, table: str) -> int:
     """Number of rows in a table (table names come only from TABLE_KEYS, never from users)."""
     return conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_db.py + test_app.py
 def _upsert_rows(conn: sqlite3.Connection, df: pd.DataFrame, table: str) -> None:
     """Write rows with INSERT ... ON CONFLICT DO UPDATE inside an open connection."""
     if table not in TABLE_KEYS:
@@ -208,6 +217,7 @@ def _upsert_rows(conn: sqlite3.Connection, df: pd.DataFrame, table: str) -> None
     conn.executemany(sql, [tuple(r) for r in clean.itertuples(index=False, name=None)])
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_db.py + test_app.py
 def upsert(df: pd.DataFrame, table: str) -> int:
     """Insert new rows and overwrite existing ones with the same key.
 
@@ -229,6 +239,7 @@ def upsert(df: pd.DataFrame, table: str) -> int:
         return _count(conn, table) - before
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_db.py + test_app.py
 def replace_all(df: pd.DataFrame, table: str) -> int:
     """Replace all rows of a small table in one transaction (used for RONI).
 
@@ -250,6 +261,7 @@ def replace_all(df: pd.DataFrame, table: str) -> int:
         return max(_count(conn, table) - before, 0)
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_db.py + test_app.py
 def log_update(source: str, status: str, rows_added: int = 0, message: str = "") -> None:
     """Record the result of one source in the update log (R2-S5).
 
@@ -269,8 +281,10 @@ def log_update(source: str, status: str, rows_added: int = 0, message: str = "")
 
 
 # ---------- Purchases (R4-S5) ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_db.py + test_app.py
 def add_purchase(purchase_date: str, quantity_t: float, price_usd_t: float, note: str = "") -> int:
     """Save one purchase decision and return its new ID."""
+    # Store the entry time in UTC; values go in as SQL parameters (no injection).
     created = datetime.now(timezone.utc).isoformat(timespec="seconds")
     with connect() as conn:
         cur = conn.execute(
@@ -281,6 +295,7 @@ def add_purchase(purchase_date: str, quantity_t: float, price_usd_t: float, note
         return int(cur.lastrowid)
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_db.py + test_app.py
 def delete_purchase(purchase_id: int) -> None:
     """Delete one purchase decision by its ID."""
     with connect() as conn:
@@ -288,12 +303,14 @@ def delete_purchase(purchase_id: int) -> None:
 
 
 # ---------- Read ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_db.py + test_app.py
 def read(sql: str, params: tuple = ()) -> pd.DataFrame:
     """Run a SELECT with "?" parameters and return the result as a DataFrame."""
     with connect() as conn:
         return pd.read_sql_query(sql, conn, params=params)
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_db.py + test_app.py
 def max_date(table: str, series_id: str | None = None) -> str | None:
     """Latest date stored in a table (or for one series in series_values).
 
@@ -302,10 +319,12 @@ def max_date(table: str, series_id: str | None = None) -> str | None:
     Returns:
         ISO date text, or None if there is no data yet.
     """
+    # Only known table names are allowed, because a table name cannot be a SQL parameter.
     date_col = "month" if table == "enso" else "date"
     if table not in TABLE_KEYS:
         raise ValueError(f"Unknown table: {table}")
     sql = f"SELECT MAX({date_col}) FROM {table}"
+    # Optional filter on one series of a long table.
     params: tuple = ()
     if series_id is not None:
         sql += " WHERE series_id = ?"
@@ -314,6 +333,7 @@ def max_date(table: str, series_id: str | None = None) -> str | None:
         return conn.execute(sql, params).fetchone()[0]
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_db.py + test_app.py
 def last_update(status: str | None = "ok") -> str | None:
     """Time (UTC, ISO) of the latest update run, optionally only successful ones."""
     sql = "SELECT MAX(run_at) FROM update_log"

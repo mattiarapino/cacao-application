@@ -45,6 +45,7 @@ LAG_KEY = "crt_compare_lag"
 DASH_SVG = {"solid": "", "dash": "6 4", "dot": "1.5 3.5"}
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _signed(value: float, decimals: int = 0) -> str:
     """+21 / −0.38 with a real minus sign; a value that rounds to zero has no sign."""
     text = f"{value:+,.{decimals}f}"
@@ -53,11 +54,13 @@ def _signed(value: float, decimals: int = 0) -> str:
     return text.replace("-", "−")
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _label(sid: str) -> str:
     """Column name with unit, e.g. "Coffee (Arabica) [US cents/lb]"."""
     return f"{INFO[sid]['name']} [{INFO[sid]['unit']}]"
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _style(sid: str, slots: dict[str, int]) -> tuple[str, str, float]:
     """Colour, dash and width of a line: cocoa Vinho, the others by their place."""
     if sid == cl.COCOA:
@@ -66,6 +69,7 @@ def _style(sid: str, slots: dict[str, int]) -> tuple[str, str, float]:
     return config.COMPARE_COLORS[place], config.COMPARE_DASHES[place], 1.8
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _swatch(color: str, dash: str) -> str:
     """Small line sample (inline SVG) in the colour and dash of a series."""
     return (f'<svg class="crt-lineswatch" width="22" height="8" aria-hidden="true">'
@@ -73,6 +77,7 @@ def _swatch(color: str, dash: str) -> str:
             f'stroke-dasharray="{DASH_SVG[dash]}"/></svg>')
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _refs(ids) -> list[str]:
     """Reference keys of the series, cocoa first, without repeats (same short citation once)."""
     keys, shorts = [], set()
@@ -84,6 +89,7 @@ def _refs(ids) -> list[str]:
     return keys
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _period_text(code: str) -> str:
     """"the last 5 years" / "all years since 2000"."""
     return {"1Y": "the last year", "5Y": "the last 5 years", "10Y": "the last 10 years",
@@ -91,18 +97,21 @@ def _period_text(code: str) -> str:
 
 
 # ---------- Cached helpers (simple parameters only) ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 @st.cache_data(show_spinner=False)
 def _changes() -> pd.DataFrame:
     """Monthly changes of all series, whole history."""
     return cl.changes(queries.compare_monthly(), CZ)
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 @st.cache_data(show_spinner=False)
 def _corr(start: date | None, end: date, basis: str) -> pd.DataFrame:
     """Correlation of every series with cocoa in the period (one row per series)."""
     return cl.correlations_with_cocoa(queries.compare_monthly(), start, end, basis, CZ)
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 @st.cache_data(show_spinner=False)
 def _pair(start: date | None, end: date):
     """Strongest pair among the other series, or None (used as a cross-check in the result box)."""
@@ -110,12 +119,14 @@ def _pair(start: date | None, end: date):
 
 
 # ---------- 1. Head ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def render_head() -> None:
     """Kicker, title and one sentence (R1, R3-S8)."""
     ui.page_head(txt.KICKER, txt.TITLE, txt.INTRO)
 
 
 # ---------- 2. Settings ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _init_state() -> None:
     """Choice of series and their places; kept when the page is left (no widget key)."""
     if SERIES_KEY not in st.session_state:
@@ -125,6 +136,7 @@ def _init_state() -> None:
     st.session_state.setdefault(MODE_KEY, "index")
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def render_settings(last_day: date) -> dict:
     """Settings bar: period (shared with other pages), display, CSV of the view."""
     _init_state()
@@ -153,6 +165,7 @@ def render_settings(last_day: date) -> dict:
 
 
 # ---------- 3. Chart 3 with the choice of series ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _on_pick(category: str) -> None:
     """A pick button was clicked in one category: add or remove, at most 3 (compare_logic)."""
     sel = st.session_state.get(f"crt_compare_pick_{category}_w") or []
@@ -162,6 +175,7 @@ def _on_pick(category: str) -> None:
     st.session_state[WARN_KEY] = warn
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _on_remove(sid: str) -> None:
     """× on a place: drop the series; the others keep their colour."""
     chosen, slots = cl.remove(st.session_state[SERIES_KEY], st.session_state[SLOTS_KEY], sid)
@@ -169,23 +183,28 @@ def _on_remove(sid: str) -> None:
     st.session_state[WARN_KEY] = False
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _on_clear() -> None:
     """"Clear all": only cocoa is left."""
     st.session_state[SERIES_KEY], st.session_state[SLOTS_KEY] = [], {}
     st.session_state[WARN_KEY] = False
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _pick_label(sid: str) -> str:
     """Short name on a pick button; "±" marks a series that can be negative."""
     return INFO[sid]["short"] + (" ±" if sid in CZ else "")
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def render_picker() -> None:
     """Places row (cocoa + 3 places with ×) and the pick buttons by category."""
+    # Current selection and the colour slot of each series.
     chosen, slots = st.session_state[SERIES_KEY], st.session_state[SLOTS_KEY]
     st.html(f'<p class="crt-settings__title">{escape(txt.PICK_TITLE)}</p>')
     with st.container(horizontal=True, gap="small", vertical_alignment="center",
                       key="crt-compare-slots"):
+        # Cocoa is always shown; then one slot per place, free or with a remove button.
         st.html(f'<div class="crt-slot crt-slot--cocoa">{_swatch(P["white"], "solid")}'
                 f'{escape(txt.COCOA_SLOT)}</div>', width="content")
         by_place = {p: s for s, p in slots.items() if s in chosen}
@@ -204,12 +223,14 @@ def render_picker() -> None:
                           type="tertiary", help=f"Remove {INFO[sid]['name']}")
         if chosen:
             st.button(txt.CLEAR_ALL, key="crt_compare_clear", on_click=_on_clear, type="tertiary")
+    # Hint on free places and a warning if too many series were picked.
     free = cl.MAX_SERIES - len(chosen)
     hint = (txt.HINT_FULL if free == 0 else
             txt.HINT_FREE.format(n=free, places="place" if free == 1 else "places"))
     st.html(f'<p class="crt-pickhint">{escape(hint)}</p>')
     if st.session_state.get(WARN_KEY):
         st.warning(txt.WARN_FULL, icon=":material/info:")
+    # One pill group per category; the widgets mirror the current selection.
     with st.container(horizontal=True, gap="large", key="crt-compare-picks"):
         for category, ids in config.COMPARE_CATEGORIES.items():
             key = f"crt_compare_pick_{category}_w"
@@ -221,6 +242,7 @@ def render_picker() -> None:
                                      for s in ids))
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _hover(sid: str, raw: pd.Series, indexed: bool) -> tuple[np.ndarray | None, str]:
     """customdata and hovertemplate: index value plus the value in its unit."""
     unit = INFO[sid]["unit"]
@@ -232,8 +254,10 @@ def _hover(sid: str, raw: pd.Series, indexed: bool) -> tuple[np.ndarray | None, 
     return None, f"{name} %{{y:{d}}} {unit}<extra></extra>"
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _end_labels(fig: go.Figure, ends: list[tuple[str, float, str]], y_range: float) -> None:
     """Names at the right end of the lines, moved apart so they do not overlap."""
+    # Move labels apart if they would overlap, then draw them right of the chart.
     gap = y_range * 0.07
     placed: list[float] = []
     for name, y, color in sorted(ends, key=lambda e: e[1]):
@@ -244,8 +268,10 @@ def _end_labels(fig: go.Figure, ends: list[tuple[str, float, str]], y_range: flo
                            xanchor="left", xshift=6, font={"size": 11, "color": color})
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _main_figure(s: dict) -> go.Figure:
     """Indexed lines on top, one strip per series that crosses zero, one shared time axis."""
+    # Indexed series in the top panel, series crossing zero in strips below.
     wide, shown, slots = s["wide"], s["shown"], st.session_state[SLOTS_KEY]
     top_ids = [c for c in shown.columns if c not in CZ]
     strips = [c for c in shown.columns if c in CZ]
@@ -255,12 +281,14 @@ def _main_figure(s: dict) -> go.Figure:
     # Vertical domains (0 = bottom, 1 = top) in pixels / total height: the index panel
     # on top, then one strip per zero-crossing series, each after a fixed gap.
     domains = [(1 - top_h / plot_h, 1.0)]
+    # Vertical domain of each strip, from top to bottom.
     y = domains[0][0]
     for _ in strips:
         y -= gap / plot_h
         domains.append((max(y - strip_h / plot_h, 0), y))
         y -= strip_h / plot_h
     ends = []
+    # Top panel: one line per indexed series, base line at 100.
     for sid in top_ids:
         color, dash, width = _style(sid, slots)
         data, tmpl = _hover(sid, wide[sid], indexed=True)
@@ -271,6 +299,7 @@ def _main_figure(s: dict) -> go.Figure:
         if not last.empty:
             ends.append((INFO[sid]["short"], float(last.iloc[-1]), color))
     fig.add_hline(y=100, line={"color": C["minor"], "width": 1}, yref="y")
+    # Strips: one filled line per series crossing zero, with its name above.
     for i, sid in enumerate(strips, start=2):
         color, dash, width = _style(sid, slots)
         fill = color + "1A"  # 10 % opacity
@@ -285,6 +314,7 @@ def _main_figure(s: dict) -> go.Figure:
                            text=f"<b>{escape(INFO[sid]['name'])}</b>  ·  "
                                 f"{escape(txt.STRIP_NOTE.format(unit=INFO[sid]['unit']))}",
                            font={"size": 11})
+    # Shared style; one shared x axis at the bottom, one y axis per strip.
     charts.base_layout(fig, y_title="index" if top_ids else "", y_format=",.0f",
                        height=plot_h + 56)
     fig.update_layout(margin=dict(charts.MARGIN, r=84, t=30), hoversubplots="axis",
@@ -297,6 +327,7 @@ def _main_figure(s: dict) -> go.Figure:
     for i, dom in enumerate(domains[1:], start=2):
         fig.update_layout(**{f"yaxis{i}": dict(y_axis, domain=dom, tickformat=",.4~g",
                                                nticks=4)})
+    # End labels of the indexed series.
     if top_ids:
         values = shown[top_ids].to_numpy(float)
         rng = np.nanmax(values) - np.nanmin(values) if np.isfinite(values).any() else 1
@@ -304,8 +335,10 @@ def _main_figure(s: dict) -> go.Figure:
     return fig
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _abs_figure(sid: str, wide: pd.DataFrame, slots: dict[str, int]) -> go.Figure:
     """Small chart of one series in its own unit (display "Absolute values")."""
+    # One series in its own unit; zero line if it crosses zero.
     color, dash, width = _style(sid, slots)
     fig = go.Figure(go.Scatter(x=wide.index, y=wide[sid], mode="lines",
                                line={"color": color, "dash": dash, "width": width},
@@ -318,8 +351,10 @@ def _abs_figure(sid: str, wide: pd.DataFrame, slots: dict[str, int]) -> go.Figur
     return fig
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _legend(s: dict) -> str:
     """Legend line above chart 3: line sample, name, value and note per series."""
+    # Cocoa first, then the others, each with its swatch and value.
     ids = [cl.COCOA, *[c for c in s["wide"].columns if c != cl.COCOA]]
     values = cl.legend_values(s["wide"], ids, s["mode"], CZ, {k: INFO[k]["unit"] for k in ids})
     items = []
@@ -332,10 +367,12 @@ def _legend(s: dict) -> str:
     return f'<p class="crt-cmp-legend">{"".join(items)}</p>'
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 @ui.safe_section
 def render_main_chart(s: dict) -> None:
     """Chart 3: series picker, legend and the chart in the chosen display (R3-S9)."""
     with ui.section(txt.MAIN_TITLE, txt.MAIN_TEXT, "compare-main"):
+        # Series picker, then the subline with base and period.
         render_picker()
         st.html('<hr class="crt-rule">')
         if s["wide"].empty:
@@ -347,6 +384,7 @@ def render_main_chart(s: dict) -> None:
         st.html(f'<p class="crt-subline">{escape(sub)}</p>')
         if not st.session_state[SERIES_KEY]:
             ui.empty_state(txt.NOTHING_PICKED)
+        # Legend, then one indexed chart or one small chart per series in its unit.
         st.html(_legend(s))
         if s["mode"] == "index":
             charts.show(_main_figure(s), "crt-compare-chart-main")
@@ -361,11 +399,13 @@ def render_main_chart(s: dict) -> None:
 
 
 # ---------- 4. Episodes ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _complete_months() -> pd.DatetimeIndex:
     """Months with a complete cocoa mean; episodes may only start and end on these."""
     return queries.compare_monthly()[cl.COCOA].dropna().index
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 @st.fragment
 def render_episodes(period_start: date | None) -> None:
     """Fixed price episodes: how much each series moved while cocoa rose or fell (decision C5).
@@ -374,6 +414,7 @@ def render_episodes(period_start: date | None) -> None:
     """
     try:
         with ui.section(txt.EPI_TITLE, txt.EPI_TEXT, "compare-epi"):
+            # Complete months, the chosen episode and its first and last month.
             months = _complete_months()
             if months.empty:
                 ui.empty_state(txt.NO_DATA)
@@ -388,6 +429,7 @@ def render_episodes(period_start: date | None) -> None:
             else:
                 first_m = pd.Timestamp(first)
             last_m = pd.Timestamp(last) if last else months[-1]
+            # Change of every series between these months, cocoa separately.
             table, zero, missing = cl.episode_changes(queries.compare_monthly(), first_m, last_m,
                                                       CZ)
             cocoa = table[table["series_id"] == cl.COCOA]
@@ -395,6 +437,7 @@ def render_episodes(period_start: date | None) -> None:
             if cocoa.empty:
                 ui.empty_state(txt.NO_DATA)
                 return
+            # Big number for cocoa and a sentence on the largest other move.
             change = float(cocoa["change_pct"].iloc[0])
             big = f"Cocoa ×{1 + change / 100:.1f}" if change >= 0 else \
                 f"Cocoa {_signed(change)} %"
@@ -409,6 +452,7 @@ def render_episodes(period_start: date | None) -> None:
                     other=f"{_signed(top['change_pct'])} %")
             st.html(f'<div class="crt-episode"><p class="crt-episode__big">{escape(big)}</p>'
                     f'<p class="crt-episode__text">{escape(sentence)}</p></div>')
+            # Bar chart and notes on series that cross zero or have no data.
             charts.show(_episode_figure(table), "crt-compare-chart-episodes")
             notes = []
             if not zero.empty:
@@ -426,14 +470,17 @@ def render_episodes(period_start: date | None) -> None:
         st.error(ui.SECTION_ERROR, icon=":material/error:")
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _num(v: float) -> str:
     """Value with up to 2 decimals and a real minus sign."""
     text = f"{abs(v):,.2f}" if abs(v) < 100 else f"{abs(v):,.0f}"
     return ("−" if v < 0 else "") + text
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _episode_figure(table: pd.DataFrame) -> go.Figure:
     """Horizontal bars of the change in % per series, cocoa highlighted in Vinho."""
+    # Cocoa in Vinho, all others in the minor colour.
     names = [INFO[s]["name"] for s in table["series_id"]]
     colors = [P["vinho"] if s == cl.COCOA else C["minor"] for s in table["series_id"]]
     fig = go.Figure(go.Bar(
@@ -441,6 +488,7 @@ def _episode_figure(table: pd.DataFrame) -> go.Figure:
         text=[f"{_signed(v)} %" for v in table["change_pct"]], textposition="outside",
         cliponaxis=False, textfont={"color": P["vinho"]},
         hovertemplate="%{y}: %{text}<extra></extra>"))
+    # Shared style; zero line, no x axis.
     charts.base_layout(fig, height=60 + 30 * len(table), hovermode="closest")
     fig.update_yaxes(autorange="reversed", gridcolor="rgba(0,0,0,0)", ticks="")
     fig.update_xaxes(visible=False)
@@ -450,14 +498,17 @@ def _episode_figure(table: pd.DataFrame) -> go.Figure:
 
 
 # ---------- 5. Correlation ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _corr_figure(rows: pd.DataFrame, chosen: list[str]) -> go.Figure:
     """Dot plot of r per series, band −0.2 … +0.2, r and months on the right."""
+    # Picked series in bold; shaded band = no meaningful link.
     names = [f"<b>{escape(INFO[s]['name'])}</b>" if s in chosen else escape(INFO[s]["name"])
              for s in rows["series_id"]]
     strong = rows["r"].abs() >= cl.NO_LINK
     fig = go.Figure()
     fig.add_shape(type="rect", x0=-cl.NO_LINK, x1=cl.NO_LINK, y0=-0.5, y1=len(rows) - 0.5,
                   fillcolor=P["areia"], line={"width": 0}, layer="below")
+    # Lollipop chart: a stem from 0 to r, then the dots.
     stems_x, stems_y = [], []
     for i, r in enumerate(rows["r"]):
         stems_x += [0, r, None]
@@ -480,6 +531,7 @@ def _corr_figure(rows: pd.DataFrame, chosen: list[str]) -> go.Figure:
     fig.add_trace(go.Scatter(
         x=[1.48] * len(rows), y=list(range(len(rows))), mode="text", hoverinfo="skip",
         text=[str(m) for m in rows["months"]], textfont={"size": 11}))
+    # Shared style; fixed x range with room for the labels on the right.
     charts.base_layout(fig, height=50 + 30 * len(rows), hovermode="closest")
     fig.update_xaxes(range=[-1.05, 1.58], tickvals=[-1, -0.5, 0, 0.5, 1, 1.25, 1.48],
                      ticktext=["−1", "−0.5", "0", "+0.5", "+1", "r", "months"], side="top",
@@ -491,16 +543,19 @@ def _corr_figure(rows: pd.DataFrame, chosen: list[str]) -> go.Figure:
     return fig
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _bold(text: str) -> str:
     """Escape a text and turn **…** into <b>…</b>."""
     parts = escape(text).split("**")
     return "".join(f"<b>{p}</b>" if i % 2 else p for i, p in enumerate(parts))
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 @ui.safe_section
 def render_correlation(s: dict) -> str | None:
     """Correlation list with click, result box and what it means. Returns the clicked series."""
     with ui.section(txt.CORR_TITLE, txt.CORR_TEXT, "compare-corr"):
+        # Basis toggle (changes or levels), then one correlation per series.
         st.session_state.setdefault(BASIS_KEY, "changes")
         basis = st.segmented_control("Compare", list(txt.BASIS), key=BASIS_KEY,
                                      format_func=txt.BASIS.get, required=True) or "changes"
@@ -508,6 +563,7 @@ def render_correlation(s: dict) -> str | None:
         if rows.empty:
             ui.empty_state(txt.NO_DATA)
             return None
+        # Left: chart (a click picks the series for the detail below). Right: verdict.
         left, right = st.columns([0.6, 0.4], gap="medium")
         clicked = None
         with left:
@@ -520,6 +576,7 @@ def render_correlation(s: dict) -> str | None:
             note = txt.CORR_NOTE + (f" {txt.UNCERTAIN}" if rows["uncertain"].any() else "")
             st.html(f'<p class="crt-source">{escape(note)}</p>')
         with right:
+            # Verdict sentence and a check on the strongest pair of other series.
             v = cl.verdict(rows, basis)
             if basis == "changes":
                 text = txt.VERDICT_CHANGES.format(name=INFO[v["strongest"]]["name"],
@@ -537,6 +594,7 @@ def render_correlation(s: dict) -> str | None:
             # Levels always "correlate" through common trends, so only changes can show a link;
             # if most series are in the no-link band, the page says so instead.
             no_link = basis != "changes" or v["count"] * 2 > v["total"]
+            # What this means for purchasing, with a link to the Supply page.
             with st.container(key="crt-means"):
                 st.html(f'<p class="crt-means__title">{escape(txt.MEANS_TITLE)}</p>'
                         f'<p class="crt-means__text">'
@@ -549,8 +607,10 @@ def render_correlation(s: dict) -> str | None:
 
 
 # ---------- 6. Detail ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _scatter_figure(pairs: pd.DataFrame, sid: str, r: float) -> go.Figure:
     """One dot per month (change of the series vs. change of cocoa) with a least-squares line."""
+    # Monthly changes as points, with a fitted line.
     unit = INFO[sid]["unit"] if sid in CZ else "%"
     fig = go.Figure(go.Scatter(
         x=pairs["x"], y=pairs["y"], mode="markers",
@@ -563,6 +623,7 @@ def _scatter_figure(pairs: pd.DataFrame, sid: str, r: float) -> go.Figure:
         xs = np.array([pairs["x"].min(), pairs["x"].max()])
         fig.add_trace(go.Scatter(x=xs, y=line[0] * xs + line[1], mode="lines", hoverinfo="skip",
                                  line={"color": P["vinho"], "dash": "dash", "width": 1.4}))
+    # Zero lines and shared style.
     fig.add_hline(y=0, line={"color": C["minor"], "width": 1})
     fig.add_vline(x=0, line={"color": C["minor"], "width": 1})
     charts.base_layout(fig, y_title="Cocoa, %", y_format="+.0f", height=320,
@@ -574,8 +635,10 @@ def _scatter_figure(pairs: pd.DataFrame, sid: str, r: float) -> go.Figure:
     return fig
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _rolling_figure(roll: pd.Series, start: date | None, end: date) -> go.Figure:
     """Rolling correlation over time; the chosen period is shaded so it can be found again."""
+    # Rolling correlation, the band of no meaningful link and the chosen period.
     fig = go.Figure(go.Scatter(x=roll.index, y=roll, mode="lines",
                                line={"color": P["verde"], "width": 1.6},
                                hovertemplate="%{x|%b %Y}: r = %{y:+.2f}<extra></extra>"))
@@ -590,6 +653,7 @@ def _rolling_figure(roll: pd.Series, start: date | None, end: date) -> go.Figure
     return fig
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 @st.fragment
 def render_detail(s: dict, rows: pd.DataFrame | None) -> None:
     """Detail for one series: scatter and rolling correlation, with an optional lag (R3-S9).
@@ -600,29 +664,35 @@ def render_detail(s: dict, rows: pd.DataFrame | None) -> None:
     """
     try:
         with ui.section(txt.DETAIL_TITLE, txt.DETAIL_TEXT, "compare-detail"):
+            # Monthly changes and the series to choose from.
             chg = _changes()
             options = [sid for sid in config.COMPARE_IDS[1:]]
             if chg.empty or rows is None or rows.empty:
                 ui.empty_state(txt.NO_DATA)
                 return
+            # Default series: the one with the strongest correlation above.
             if st.session_state.get(DETAIL_KEY) not in options:
                 st.session_state[DETAIL_KEY] = rows.loc[rows["r"].abs().idxmax(), "series_id"]
             st.session_state.setdefault(LAG_KEY, 0)
+            # Series and lag pickers.
             with st.container(horizontal=True, gap="medium"):
                 sid = st.selectbox(txt.DETAIL_SERIES, options, key=DETAIL_KEY,
                                    format_func=lambda x: INFO[x]["name"], width=280)
                 lag = st.segmented_control(txt.LAG_LABEL, list(txt.LAGS), key=LAG_KEY,
                                            format_func=txt.LAGS.get, required=True) or 0
+            # Pairs of changes with the chosen lag; too few months: no chart.
             pairs = cl.lagged_pairs(chg, sid, lag, s["start"], s["end"])
             if len(pairs) < 3:
                 ui.empty_state(txt.TOO_FEW)
                 return
+            # Correlation and its sentence.
             r = float(pairs["x"].corr(pairs["y"]))
             sentence = cl.detail_sentence(INFO[sid]["name"], r, len(pairs), lag,
                                           _period_text(s["period"]))
             if sid == "cftc_net_noncomm":
                 sentence += " " + txt.CFTC_NOTE
             st.html(f'<p class="crt-explain">{escape(sentence)}</p>')
+            # Scatter left, rolling correlation right, then sources.
             left, right = st.columns(2, gap="medium")
             how = f"change in {INFO[sid]['unit']}" if sid in CZ else "change in %"
             with left:
@@ -641,12 +711,14 @@ def render_detail(s: dict, rows: pd.DataFrame | None) -> None:
 
 
 # ---------- 7. Good to know ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def render_know() -> None:
     """Closing note with a link to the Data page."""
     with ui.section(txt.KNOW_TITLE, txt.KNOW_TEXT, "compare-know", boxed=False):
         st.page_link(txt.DATA_PAGE, label=txt.DATA_LINK, icon=":material/arrow_forward:")
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def main() -> None:
     """Build the page in mockup order."""
     render_head()
@@ -670,4 +742,5 @@ def main() -> None:
     render_know()
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 main()

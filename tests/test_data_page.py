@@ -10,6 +10,7 @@ from streamlit.testing.v1 import AppTest
 from cocoa_risk import config, db
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def run_page(page: str | None = None) -> AppTest:
     """Start the app and switch to `page` if given."""
     at = AppTest.from_file(str(config.BASE_DIR / "app.py"), default_timeout=30)
@@ -19,19 +20,25 @@ def run_page(page: str | None = None) -> AppTest:
     return at
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def test_notice_shows_when_never_updated(temp_db):
+    """Notice shows when never updated."""
     at = run_page()
     assert not at.exception
     assert any("not been loaded" in w.value for w in at.warning)
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def test_no_notice_after_a_fresh_update(temp_db):
+    """No notice after a fresh update."""
     db.log_update("cocoa_close", "ok", 1, "")
     at = run_page()
     assert not at.warning
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def test_notice_shows_age_of_old_data(temp_db):
+    """Notice shows age of old data."""
     old = (datetime.now(timezone.utc) - timedelta(days=3)).isoformat(timespec="seconds")
     with db.connect() as conn:
         conn.execute("INSERT INTO update_log (source, run_at, rows_added, status) "
@@ -40,12 +47,15 @@ def test_notice_shows_age_of_old_data(temp_db):
     assert any("3 days old" in w.value for w in at.warning)
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def _html(at: AppTest) -> str:
     """All st.html bodies of the main area as one string."""
     return " ".join(e.proto.body for e in at.main if type(e).__name__ == "Html")
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def test_data_page_renders_on_a_small_database(temp_db):
+    """Data page renders on a small database."""
     db.upsert(pd.DataFrame({"date": ["2026-11-20", "2026-11-23"], "close": [5400.0, 5450.0]}), "prices")
     db.log_update("cocoa_close", "ok", 2, "")
     at = run_page("views/data.py")
@@ -54,13 +64,16 @@ def test_data_page_renders_on_a_small_database(temp_db):
     assert len(at.dataframe) >= 1
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def test_data_page_on_an_empty_database(temp_db):
+    """Data page on an empty database."""
     at = run_page("views/data.py")
     assert not at.exception and not at.error
     assert ">0</b>" in _html(at)  # the database tile shows 0 rows
     assert any("There is no data yet" in i.value for i in at.info)
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def _export_db():
     """Fill the test database with two weeks of prices and two RONI months."""
     days = pd.bdate_range("2025-12-29", "2026-01-09")
@@ -70,7 +83,9 @@ def _export_db():
     db.log_update("cocoa_close", "ok", 1, "")
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def test_export_rejects_to_before_from(temp_db):
+    """Export rejects to before from."""
     _export_db()
     at = run_page("views/data.py")
     at.date_input(key="crt_data_export_from").set_value(date(2026, 1, 9)).run()
@@ -80,7 +95,9 @@ def test_export_rejects_to_before_from(temp_db):
     assert at.segmented_control(key="crt_data_export_period").value is None  # own dates
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def test_export_needs_a_data_set(temp_db):
+    """Export needs a data set."""
     _export_db()
     at = run_page("views/data.py")
     at.pills(key="crt_data_export_series").set_value([]).run()
@@ -88,7 +105,9 @@ def test_export_needs_a_data_set(temp_db):
     assert not at.get("download_button")
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def test_export_has_names_with_units_and_trading_days(temp_db):
+    """Export has names with units and trading days."""
     _export_db()
     at = run_page("views/data.py")
     at.pills(key="crt_data_export_series").set_value(["cocoa_close", "roni"]).run()

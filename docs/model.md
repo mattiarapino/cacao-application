@@ -1,32 +1,86 @@
-# Unser ML-Modell in einfachen Worten (für Video und Fragen)
+# Model description: cocoa price risk forecast
 
-**Frage des Modells:** Wie stark wird der Kakaopreis in den nächsten 20 Handelstagen (etwa ein Monat) schwanken?
-Die Antwort ist eine Zahl wie „±11 %“: In etwa 2 von 3 Monaten bleibt der Preis innerhalb dieser Spanne.
-Für den Einkauf heisst das: Bei 10'000 t sieht man direkt, in welcher Bandbreite die Kosten nächsten Monat liegen dürften (Hinweis auf der Procurement-Seite).
+## Purpose
 
-**Warum nicht „steigt oder fällt der Preis?“** Das haben wir zuerst getestet. Ergebnis: etwa 50 % Trefferquote, also Münzwurf, schlechter als die Regel „immer steigend“. Das ist bei Rohstoffpreisen bekannt: Die Richtung ist kaum vorhersagbar. Die *Stärke* der Schwankung dagegen schon, denn ruhige und unruhige Phasen halten oft eine Weile an. Darum beantwortet unser Modell die Risikofrage, passend zum Namen *Price Risk Tool*.
+The model forecasts how strongly the cocoa futures price (ICE, CC=F) will move over the
+next 20 trading days (about one month). The output is a single figure such as "±11 %":
+in about 2 of 3 months the price stays within this range. On the Procurement page the
+figure is applied to the planned quantity, so a buyer sees the cost range for the coming
+month (e.g. for 10,000 t).
 
-**Was das Modell liest (14 Merkmale pro Handelstag seit 2010):** bisherige Schwankung (20 und 60 Tage) und Preistrend, Regen gegenüber Normal in Côte d'Ivoire und Ghana (90 Tage), El-Niño-Index, Veränderung der Fondspositionen (CFTC), USD/CHF, Lieferketten-Index (GSCPI), Monat.
+The model forecasts the size of the move, not its direction. A direction model was
+tested first and reached a hit rate of about 50 %, no better than chance and worse than
+the rule "always up". The size of price moves is more predictable, because calm and
+turbulent phases tend to persist.
 
-**Random Forest:** 200 Entscheidungsbäume lernen je einfache Regeln aus der Vergangenheit, z. B. „die letzten Wochen waren viel unruhiger als üblich → nächster Monat eher auch“. Jeder Baum gibt eine Prognose ab, der Durchschnitt aller Bäume ist das Ergebnis (Breiman, 2001; umgesetzt mit scikit-learn, Pedregosa et al., 2011).
+## Target
 
-**Kein Blick in die Zukunft:** Jede Quelle zählt erst ab ihrem Veröffentlichungstag (Wetter +7 Tage, Wechselkurse +7, CFTC +4, GSCPI einen Monat + 7 Tage, El Niño zwei Monate + 10 Tage). Der Regen-Normalwert stammt aus 1991–2009, also vor dem ersten Trainingstag. Ein Test prüft automatisch: Ändert man Preise nach einem Tag, bleiben die Merkmale dieses Tages gleich.
+Realised volatility of the daily log returns over the next 20 trading days, expressed
+as the typical swing in % over that period. Returns on contract roll days are set to
+zero, because their price jump is technical.
 
-**Ehrlicher Test (Walk-forward):** Für jedes Jahr ab 2015 wird das Modell nur mit den Jahren davor trainiert (mit einem Monat Abstand) und dann auf diesem Jahr geprüft. So stammt jede Testzahl aus einer Zeit, die das Modell nie gesehen hat (2'972 Testtage). Feste Zufallszahl (Seed 42): jeder Lauf gibt dasselbe Ergebnis.
+## Inputs (14 features per trading day, since 2010)
 
-**Ergebnis (Stand Daten 24.11.2026; die App rechnet es nach jedem Update neu):**
+| Group | Features | Source |
+|---|---|---|
+| Price | volatility over the last 20 and 60 days, price trend | Yahoo Finance (CC=F) |
+| Weather | rain vs. normal over 90 days, Côte d'Ivoire and Ghana | Open-Meteo (ERA5) |
+| Climate | El Niño index (RONI) | NOAA CPC |
+| Market | change in net positions of non-commercial traders | CFTC |
+| Currency | USD/CHF | FRED |
+| Logistics | Global Supply Chain Pressure Index | New York Fed |
+| Season | month | – |
 
-| Methode | Durchschnittlicher Fehler (in % der echten Schwankung) |
+## No look-ahead
+
+Each input enters only on the day it was published: weather +7 days, exchange rates +7,
+CFTC +4, GSCPI one month + 7 days, El Niño two months + 10 days. The rain normal is
+computed from 1991–2009, before the first training day. An automated test checks that
+changing prices after a given day leaves the features of that day unchanged.
+
+## Method
+
+Random forest regression with 200 trees (Breiman, 2001; scikit-learn, Pedregosa et al.,
+2011). Each tree learns simple rules from past data, for example "the last weeks were
+much more volatile than usual, so the next month probably will be as well"; the forecast
+is the average of all trees. A fixed random seed (42) makes every run reproducible.
+
+## Evaluation
+
+Yearly walk-forward test: for each year from 2015, the model is trained only on the years
+before (with a one-month gap) and tested on that year. Every test figure therefore comes
+from data the model has not seen (2,972 test days). The model is compared with a linear
+model and two simple rules.
+
+Results (data as of 24 Nov 2026; the app recomputes them after every data update):
+
+| Method | Mean absolute percentage error |
 |---|---|
-| Random Forest (unser Modell) | 19.7 % |
-| Regel „wie die letzten 60 Tage“ | 19.7 % |
-| Regel „wie die letzten 20 Tage“ | 23.0 % |
-| Lineares Modell | 23.3 % |
+| Random forest | 19.7 % |
+| Rule "like the last 60 days" | 19.7 % |
+| Rule "like the last 20 days" | 23.0 % |
+| Linear model | 23.3 % |
 
-Unser Modell ist 14 % genauer als die naheliegende Regel „wie letzter Monat“ und gleichauf mit der besten einfachen Regel. Das sagen wir offen: Ein grosser Vorsprung wäre bei Finanzdaten eher ein Warnzeichen für einen Fehler.
+The random forest is 14 % more accurate than the rule "like the last 20 days" and on par
+with the best simple rule. A much larger lead would be implausible for financial data
+and would point to a leak in the test.
 
-**Was am meisten zählt:** fast nur die bisherige Schwankung (rund 98 % des Gewichts). Wetter und El Niño helfen für den *nächsten Monat* kaum; sie wirken über Saisons auf den Preis (siehe Supply-Seite). Auch das ist ein ehrliches Ergebnis.
+## Drivers
 
-**Grenzen:** Das Modell kennt nur Muster ab 2010. Plötzliche Ereignisse wie die Ernteausfälle 2024 können weit über die Prognose hinausgehen. Es sagt nicht, *wohin* der Preis geht, und ist keine Anlageberatung, sondern ein Signal neben dem Urteil des Einkaufsteams.
+Permutation importance in the test years: past volatility carries about 98 % of the
+weight. Weather and El Niño add little for the next month; they act on the price over
+seasons (see the Supply & climate page).
 
-**Technik kurz:** `cocoa_risk/model_logic.py` (Merkmale, Test, Prognose), `views/model.py` (Seite), Training ca. 10 s, danach im Cache; nach jedem Daten-Update wird automatisch neu trainiert. Tests: `tests/test_model_logic.py`.
+## Limitations
+
+- The model only knows patterns since 2010. Sudden events such as the crop failures of
+  2024 can lead to moves far beyond the forecast.
+- It does not forecast the direction of the price.
+- It is a decision aid next to the judgement of the purchasing team, not investment advice.
+
+## Implementation
+
+- `cocoa_risk/model_logic.py`: features, walk-forward test, forecast
+- `views/model.py`: Risk forecast page
+- `tests/test_model_logic.py`: tests (no look-ahead, reproducibility, metrics)
+- Training takes about 10 s; the result is cached and retrained after every data update.
