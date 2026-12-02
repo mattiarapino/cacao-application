@@ -37,6 +37,7 @@ from cocoa_risk import config, db  # noqa: E402
 APP_DIR = Path(__file__).resolve().parent.parent
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def _free_port() -> int:
     """A free local port for the test server."""
     with socket.socket() as s:
@@ -44,6 +45,7 @@ def _free_port() -> int:
         return s.getsockname()[1]
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def _fill_test_database(path: Path) -> None:
     """Two weeks of cocoa prices around New Year, two El Niño months and an update log entry.
 
@@ -75,6 +77,7 @@ def _fill_test_database(path: Path) -> None:
         config.DB_PATH = old_path
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def _serve(test_db: Path, extra_env: dict | None = None):
     """Start the app on a free port with the given database; yields the URL, then stops it."""
     port = _free_port()
@@ -99,6 +102,7 @@ def _serve(test_db: Path, extra_env: dict | None = None):
         server.wait(timeout=10)
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 @pytest.fixture(scope="module")
 def app_url(tmp_path_factory):
     """The app on the test database (no weather)."""
@@ -107,6 +111,7 @@ def app_url(tmp_path_factory):
     yield from _serve(test_db)
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def _add_test_weather(path: Path) -> None:
     """Made-up daily weather 1991 to 9 January 2026 at the 6 locations (for the Supply page).
 
@@ -133,6 +138,7 @@ def _add_test_weather(path: Path) -> None:
         config.DB_PATH = old_path
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 @pytest.fixture(scope="module")
 def supply_url(tmp_path_factory):
     """The app on the test database plus made-up weather (Supply page)."""
@@ -142,6 +148,7 @@ def supply_url(tmp_path_factory):
     yield from _serve(test_db)
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 @pytest.fixture
 def page(app_url):
     """A fresh browser tab with a normal laptop screen size, opened on the start page."""
@@ -154,6 +161,7 @@ def page(app_url):
         browser.close()
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def _wait_until_ready(tab) -> None:
     """Wait until Streamlit has finished running the page script."""
     tab.wait_for_selector('[data-testid="stApp"]')
@@ -162,11 +170,13 @@ def _wait_until_ready(tab) -> None:
     tab.wait_for_timeout(300)
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def _no_error_on_page(tab) -> None:
     """Fail if Streamlit shows a Python traceback."""
     assert tab.locator('[data-testid="stException"]').count() == 0, "The page shows a Python error."
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def _open_data_page(tab) -> None:
     """Click Data in the sidebar and wait until the page is drawn."""
     tab.locator('[data-testid="stSidebar"]').get_by_role("link", name="Data", exact=True).click()
@@ -174,6 +184,7 @@ def _open_data_page(tab) -> None:
     _wait_until_ready(tab)
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def _set_date(tab, label: str, value: str) -> None:
     """Type a date such as "01.06.2026" into a date field.
 
@@ -187,16 +198,20 @@ def _set_date(tab, label: str, value: str) -> None:
     tab.keyboard.press("Escape")  # close the calendar if it opened
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def _export_box(tab):
     """Locator of the CSV export section."""
     return tab.locator(".st-key-crt-box-data-export")
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def test_home_page_opens_without_errors(page):
+    """Home page opens without errors."""
     _no_error_on_page(page)
     page.get_by_role("link", name="Data").first.wait_for()  # the navigation is there
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def test_overview_timing_reacts_to_quick_picks_and_typing(page):
     """The quantity in "What timing costs" changes the CHF amounts, not the factor (R4)."""
     result = page.locator(".crt-result")
@@ -217,6 +232,7 @@ def test_overview_timing_reacts_to_quick_picks_and_typing(page):
     _no_error_on_page(page)
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def test_overview_market_cards_handle_missing_weather(page):
     """The test database has no weather: the rain cards show a dash instead of an error."""
     page.locator(".crt-metric__label").nth(3).wait_for()  # the cards come last; wait for all four
@@ -226,6 +242,7 @@ def test_overview_market_cards_handle_missing_weather(page):
     _no_error_on_page(page)
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def test_overview_on_a_phone(app_url):
     """On a phone the header is not hidden by Streamlit's top bar and the menu arrow is visible."""
     with sync_api.sync_playwright() as p:
@@ -248,7 +265,9 @@ def test_overview_on_a_phone(app_url):
         browser.close()
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def test_navigation_to_the_data_page(page):
+    """Navigation to the data page."""
     _open_data_page(page)
     _no_error_on_page(page)
     for heading in ("Sources, database, pages", "Update", "All data sets", "Download the data",
@@ -259,7 +278,9 @@ def test_navigation_to_the_data_page(page):
     assert page.get_by_text("R2-S").count() == 0
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def test_export_refuses_to_date_before_from_date(page):
+    """Export refuses to date before from date."""
     _open_data_page(page)
     _export_box(page).scroll_into_view_if_needed()
     _set_date(page, "From", "06.01.2026")
@@ -270,7 +291,9 @@ def test_export_refuses_to_date_before_from_date(page):
     assert page.get_by_role("button", name="Download CSV").count() == 0
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def test_export_needs_a_data_set(page):
+    """Export needs a data set."""
     _open_data_page(page)
     box = _export_box(page)
     box.scroll_into_view_if_needed()
@@ -280,7 +303,9 @@ def test_export_needs_a_data_set(page):
     assert page.get_by_text("Pick at least one data set.").is_visible()
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def test_export_downloads_a_csv_with_units_and_trading_days(page):
+    """Export downloads a csv with units and trading days."""
     _open_data_page(page)
     box = _export_box(page)
     box.scroll_into_view_if_needed()
@@ -308,6 +333,7 @@ OFFLINE = {k: "http://127.0.0.1:9" for k in ("HTTP_PROXY", "HTTPS_PROXY", "http_
                                              "https_proxy", "ALL_PROXY", "all_proxy")}
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 @pytest.fixture(scope="module")
 def offline_url(tmp_path_factory):
     """The app on its own test database, with no internet (update must fail cleanly)."""
@@ -316,6 +342,7 @@ def offline_url(tmp_path_factory):
     yield from _serve(test_db, {**OFFLINE, "NO_PROXY": "", "no_proxy": ""})
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def test_data_update_offline_source_filter_bar_click_and_footer_jump(offline_url):
     """Without internet the update fails cleanly and the app goes on (R2-S5)."""
     with sync_api.sync_playwright() as p:
@@ -327,6 +354,7 @@ def test_data_update_offline_source_filter_bar_click_and_footer_jump(offline_url
         browser.close()
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def _offline_flow(page) -> None:
     """Run the update without internet and check the message."""
     _open_data_page(page)
@@ -361,6 +389,7 @@ def _offline_flow(page) -> None:
     _no_error_on_page(page)
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 @pytest.mark.parametrize("width", [390, 768, 1280, 1920])
 def test_data_page_fits_every_screen(app_url, width):
     """Pipeline stacks on phones, nothing runs over the right edge."""
@@ -383,6 +412,7 @@ def test_data_page_fits_every_screen(app_url, width):
 
 
 # ---------- Price page (plan Price 8.4) ----------
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def _open_price_page(tab) -> None:
     """Open the Price page from the sidebar (opening the sidebar first on phones)."""
     link = tab.locator('[data-testid="stSidebar"]').get_by_role("link", name="Price", exact=True)
@@ -394,13 +424,16 @@ def _open_price_page(tab) -> None:
     _wait_until_ready(tab)
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def _click_option(tab, label: str) -> None:
     """Click a segmented-control or pill option by its visible label."""
     tab.locator('[data-testid="stMain"]').get_by_text(label, exact=True).first.click()
     _wait_until_ready(tab)
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def test_price_page_settings_hover_heatmap_and_csv(page):
+    """Price page settings hover heatmap and csv."""
     errors = []
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     _open_price_page(page)
@@ -441,7 +474,9 @@ def test_price_page_settings_hover_heatmap_and_csv(page):
     assert errors == [], errors
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def test_price_settings_stay_when_switching_pages(page):
+    """Price settings stay when switching pages."""
     _open_price_page(page)
     _click_option(page, "CHF")
     _click_option(page, "1Y")
@@ -452,6 +487,7 @@ def test_price_settings_stay_when_switching_pages(page):
     assert "1 year" in page.locator(".crt-metric__label").nth(1).inner_text()
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 @pytest.mark.parametrize("width", [390, 768, 1280, 1920])
 def test_price_page_fits_every_screen(app_url, width):
     """Nothing runs over the right edge, and the side labels stay inside the charts."""
@@ -476,6 +512,7 @@ def test_price_page_fits_every_screen(app_url, width):
 
 
 # ---------- Supply & climate page ----------
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def _open_supply_page(tab) -> None:
     """Open the Supply page from the sidebar (opening the sidebar first on phones)."""
     link = tab.locator('[data-testid="stSidebar"]').get_by_role("link", name="Supply & climate",
@@ -488,13 +525,17 @@ def _open_supply_page(tab) -> None:
     _wait_until_ready(tab)
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def test_supply_page_without_weather_shows_a_notice(page):
+    """Supply page without weather shows a notice."""
     _open_supply_page(page)
     _no_error_on_page(page)
     assert page.get_by_text("There is no weather data yet").count() == 1
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def test_supply_page_settings_map_click_and_layers(supply_url):
+    """Supply page settings map click and layers."""
     with sync_api.sync_playwright() as p:
         browser = p.chromium.launch()
         tab = browser.new_page(viewport={"width": 1280, "height": 900})
@@ -529,6 +570,7 @@ def test_supply_page_settings_map_click_and_layers(supply_url):
         browser.close()
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 @pytest.mark.parametrize("width", [390, 768, 1280, 1920])
 def test_supply_page_fits_every_screen(supply_url, width):
     """Nothing runs over the right edge on phone, tablet, laptop and large screen."""
@@ -551,6 +593,7 @@ def test_supply_page_fits_every_screen(supply_url, width):
         browser.close()
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 @pytest.mark.parametrize("opener", ["price", "supply"])
 def test_settings_bar_stays_under_the_header_when_scrolling(supply_url, opener):
     """Laptop: the settings bar sticks right under the header; phone: it scrolls away."""
@@ -574,6 +617,7 @@ def test_settings_bar_stays_under_the_header_when_scrolling(supply_url, opener):
 
 
 # ---------- Compare page ----------
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def _add_compare_series(path: Path) -> None:
     """Made-up history 2018 to 9 January 2026: cocoa, coffee, EUR/USD, Lindt and El Niño.
 
@@ -601,6 +645,7 @@ def _add_compare_series(path: Path) -> None:
         config.DB_PATH = old_path
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 @pytest.fixture(scope="module")
 def compare_url(tmp_path_factory):
     """The app on the test database plus made-up weather and a longer history (Compare page)."""
@@ -611,6 +656,7 @@ def compare_url(tmp_path_factory):
     yield from _serve(test_db)
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def _open_compare_page(tab) -> None:
     """Open the Compare page from the sidebar (opening the sidebar first on phones)."""
     link = tab.locator('[data-testid="stSidebar"]').get_by_role("link", name="Compare", exact=True)
@@ -623,7 +669,9 @@ def _open_compare_page(tab) -> None:
     tab.locator(".st-key-crt-box-compare-main .js-plotly-plot").first.wait_for()
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def test_compare_pick_hover_episodes_click_detail_and_csv(compare_url):
+    """Compare pick hover episodes click detail and csv."""
     with sync_api.sync_playwright() as p:
         browser = p.chromium.launch()
         tab = browser.new_page(viewport={"width": 1280, "height": 900}, accept_downloads=True)
@@ -684,6 +732,7 @@ def test_compare_pick_hover_episodes_click_detail_and_csv(compare_url):
         browser.close()
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 @pytest.mark.parametrize("width", [390, 768, 1280, 1920])
 def test_compare_page_fits_every_screen(compare_url, width):
     """Places, chips and charts wrap cleanly; nothing runs over the right edge."""
@@ -710,6 +759,7 @@ def test_compare_page_fits_every_screen(compare_url, width):
 
 
 # ---------- Procurement (plan 8.5) ----------
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def _open_procurement_page(tab) -> None:
     """Open the Procurement page from the sidebar (opening the sidebar first on phones)."""
     link = tab.locator('[data-testid="stSidebar"]').get_by_role("link", name="Procurement",
@@ -718,17 +768,20 @@ def _open_procurement_page(tab) -> None:
         tab.locator('[data-testid="stExpandSidebarButton"]').click()
         tab.wait_for_timeout(500)
     link.click()
-    tab.get_by_role("heading", name="Know what a purchase costs before you buy.").wait_for()
+    tab.get_by_role("heading", name="Know what a purchase costs before you buy").wait_for()
     _wait_until_ready(tab)
     tab.locator(".st-key-crt-proc-chart-fx .js-plotly-plot").first.wait_for()
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def _slider_value(tab) -> str:
     """Current value of the price change slider."""
     return tab.locator('.st-key-crt_procurement_change input[type="range"]').input_value()
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def test_procurement_settings_heatmap_steps_and_record(compare_url):
+    """Procurement settings heatmap steps and record."""
     with sync_api.sync_playwright() as p:
         browser = p.chromium.launch()
         tab = browser.new_page(viewport={"width": 1280, "height": 900})
@@ -794,6 +847,7 @@ def test_procurement_settings_heatmap_steps_and_record(compare_url):
         browser.close()
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 @pytest.mark.parametrize("width", [390, 768, 1280, 1920])
 def test_procurement_page_fits_every_screen(compare_url, width):
     """Key figures with 50,000 t, steps (4 or 2 × 2) and heatmap stay inside the screen."""
@@ -820,6 +874,7 @@ def test_procurement_page_fits_every_screen(compare_url, width):
 
 
 # ---------- Model page (R5) ----------
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 @pytest.fixture(scope="module")
 def real_url(tmp_path_factory):
     """The app on a copy of the shipped database: the model needs years of real data."""
@@ -828,12 +883,14 @@ def real_url(tmp_path_factory):
     yield from _serve(test_db)
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def _open_model_page(tab) -> None:
     """Wait until the model has trained and the last chart is drawn."""
     tab.locator(".st-key-crt-box-model-test .js-plotly-plot").first.wait_for(timeout=90_000)
     _wait_until_ready(tab)
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def test_model_page_settings_and_procurement_hint(real_url):
     """Period and currency change the page; the Procurement hint shows the same swing."""
     with sync_api.sync_playwright() as p:
@@ -858,8 +915,10 @@ def test_model_page_settings_and_procurement_hint(real_url):
         browser.close()
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 @pytest.mark.parametrize("width", [390, 1280])
 def test_model_page_fits_every_screen(real_url, width):
+    """Model page fits every screen."""
     with sync_api.sync_playwright() as p:
         browser = p.chromium.launch()
         tab = browser.new_page(viewport={"width": width, "height": 1000})

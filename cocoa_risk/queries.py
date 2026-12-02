@@ -33,11 +33,13 @@ WINDOW_DAYS = 30  # weather is compared over the last 30 days, not single days
 NOT_INDEXABLE = {"roni"}
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_queries.py + test_app.py
 def clear_cache() -> None:
     """Forget all cached results, e.g. after an update."""
     st.cache_data.clear()
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_queries.py + test_app.py
 def _to_dates(df: pd.DataFrame, column: str = "date") -> pd.DataFrame:
     """SQLite stores dates as ISO text; turn the column into datetimes (in place)."""
     df[column] = pd.to_datetime(df[column])
@@ -45,6 +47,7 @@ def _to_dates(df: pd.DataFrame, column: str = "date") -> pd.DataFrame:
 
 
 # ---------- Cocoa price (Overview, Price, Supply, Compare, Procurement) ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_queries.py + test_app.py
 @st.cache_data(show_spinner=False)
 def fx_chf_per_usd() -> pd.Series:
     """Daily CHF per USD; holidays use the last known rate."""
@@ -53,6 +56,7 @@ def fx_chf_per_usd() -> pd.Series:
     return df.set_index("date")["value"]
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_queries.py + test_app.py
 @st.cache_data(show_spinner=False)
 def price(start: date | None = None, end: date | None = None, currency: str = "USD") -> pd.DataFrame:
     """Daily cocoa price CC=F, in USD or CHF per tonne.
@@ -65,8 +69,10 @@ def price(start: date | None = None, end: date | None = None, currency: str = "U
     Returns:
         DataFrame with date, close, is_roll_jump.
     """
+    # Prices in USD/t from the database.
     df = _to_dates(db.read("SELECT date, close, is_roll_jump FROM prices WHERE date BETWEEN ? AND ? "
                            "ORDER BY date", _period(start, end)))
+    # CHF: multiply by the USD/CHF rate of the same or the last earlier day.
     if currency == "CHF" and not df.empty:
         fx = fx_chf_per_usd().rename("fx").reset_index()
         df = pd.merge_asof(df, fx, on="date", direction="backward")
@@ -75,6 +81,7 @@ def price(start: date | None = None, end: date | None = None, currency: str = "U
     return df
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_queries.py + test_app.py
 @st.cache_data(show_spinner=False)
 def close_on(day: date) -> tuple[date, float] | None:
     """Close of CC=F on a day, or on the last trading day before it (Procurement form).
@@ -89,17 +96,20 @@ def close_on(day: date) -> tuple[date, float] | None:
     return date.fromisoformat(row["date"].iloc[0]), float(row["close"].iloc[0])
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_queries.py + test_app.py
 def last_price_date() -> date | None:
     """Newest day with a cocoa price; every period ends there (state.period_range)."""
     newest = db.read("SELECT MAX(date) AS d FROM prices")["d"].iloc[0]
     return date.fromisoformat(newest) if newest else None
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_queries.py + test_app.py
 def _period(start: date | None, end: date | None) -> tuple[str, str]:
     """Turn an optional period into two ISO strings for SQL BETWEEN."""
     return ((start or date(1900, 1, 1)).isoformat(), (end or date(2100, 1, 1)).isoformat())
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_queries.py + test_app.py
 @st.cache_data(show_spinner=False)
 def price_vs_imf(start: date | None = None, end: date | None = None) -> pd.DataFrame:
     """Cross-check: monthly mean of CC=F next to the IMF cocoa price (R2-S3, chart 4).
@@ -107,6 +117,7 @@ def price_vs_imf(start: date | None = None, end: date | None = None) -> pd.DataF
     Returns:
         DataFrame with month, ccf_mean, imf, diff_pct (CC=F vs IMF in %).
     """
+    # Monthly mean of the futures price against the IMF monthly price.
     p = price(start, end)
     if p.empty:
         return pd.DataFrame(columns=["month", "ccf_mean", "imf", "diff_pct"])
@@ -114,11 +125,13 @@ def price_vs_imf(start: date | None = None, end: date | None = None) -> pd.DataF
     imf = _to_dates(db.read("SELECT date, value AS imf FROM series_values WHERE series_id = 'imf_cocoa'"))
     df = monthly.reset_index().rename(columns={"date": "month"}).merge(
         imf.rename(columns={"date": "month"}), on="month", how="inner")
+    # Difference in % of the IMF price.
     df["diff_pct"] = (df["ccf_mean"] / df["imf"] - 1) * 100
     return df
 
 
 # ---------- Weather (Overview, Supply & climate, Compare) ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_queries.py + test_app.py
 @st.cache_data(show_spinner=False)
 def _weather_with_norm(country: str, variable: str) -> pd.DataFrame:
     """30-day value, its normal for that time of year (1991-2020) and the anomaly, full history."""
@@ -145,6 +158,7 @@ def _weather_with_norm(country: str, variable: str) -> pd.DataFrame:
     return df.drop(columns="day").dropna(subset=["value"]).reset_index()
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_queries.py + test_app.py
 def weather(country: str = "both", variable: str = "rain",
             start: date | None = None, end: date | None = None) -> pd.DataFrame:
     """Weather of one country (or both) compared with the 1991-2020 normal (chart 2).
@@ -162,6 +176,7 @@ def weather(country: str = "both", variable: str = "rain",
     return df[(df["date"] >= lo) & (df["date"] <= hi)].reset_index(drop=True)
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_queries.py + test_app.py
 @st.cache_data(show_spinner=False)
 def weather_daily(country: str = "CIV") -> pd.DataFrame:
     """Daily rain and temperature of one country (mean of its 3 locations) or of both, since 1991.
@@ -179,6 +194,7 @@ def weather_daily(country: str = "CIV") -> pd.DataFrame:
     return df.set_index("date")
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_queries.py + test_app.py
 @st.cache_data(show_spinner=False)
 def weather_points() -> pd.DataFrame:
     """The 6 weather locations: point_id, name, country, lat, lon (table weather_points)."""
@@ -186,6 +202,7 @@ def weather_points() -> pd.DataFrame:
                    "ORDER BY country, lat")
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_queries.py + test_app.py
 @st.cache_data(show_spinner=False)
 def weather_points_daily() -> pd.DataFrame:
     """Daily rain and temperature of every location since 1991 (for the table of locations)."""
@@ -194,6 +211,7 @@ def weather_points_daily() -> pd.DataFrame:
 
 
 # ---------- El Niño (Overview, Supply & climate) ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_queries.py + test_app.py
 @st.cache_data(show_spinner=False)
 def enso(start: date | None = None, end: date | None = None) -> pd.DataFrame:
     """Monthly RONI with its phase (El Niño / Neutral / La Niña)."""
@@ -204,8 +222,10 @@ def enso(start: date | None = None, end: date | None = None) -> pd.DataFrame:
 
 
 # ---------- Compare page ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_queries.py + test_app.py
 def _one_series(series_id: str) -> pd.Series:
     """Any series by its ID as a date-indexed Series (used by series() and correlations())."""
+    # Series with their own table or calculation first, then the generic table.
     if series_id == "cocoa_close":
         p = price()
         return p.set_index("date")["close"].rename(series_id)
@@ -220,6 +240,7 @@ def _one_series(series_id: str) -> pd.Series:
     return df.set_index("date")["value"].rename(series_id)
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_queries.py + test_app.py
 def _frequency(series_id: str) -> str:
     """Frequency code of any series ID ("B", "D", "W" or "M")."""
     if series_id.startswith("rain_"):
@@ -227,6 +248,7 @@ def _frequency(series_id: str) -> str:
     return catalog.SERIES_BY_ID[series_id].frequency
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_queries.py + test_app.py
 def series_label(series_id: str) -> str:
     """Name with unit, e.g. "USD/CHF [CHF per USD]", used as column name in exports."""
     if series_id.startswith("rain_"):
@@ -235,6 +257,7 @@ def series_label(series_id: str) -> str:
     return f"{s.name} [{s.unit}]"
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_queries.py + test_app.py
 def compare_choices() -> dict[str, str]:
     """All series that can be compared with cocoa: ID -> display name."""
     choices = {"cocoa_close": catalog.SERIES_BY_ID["cocoa_close"].name,
@@ -246,6 +269,7 @@ def compare_choices() -> dict[str, str]:
     return choices
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_queries.py + test_app.py
 def _rain_anomaly_mm(country: str) -> pd.Series:
     """30-day rain minus its 1991-2020 normal for the same days, in mm (Compare, decision C2).
 
@@ -255,6 +279,7 @@ def _rain_anomaly_mm(country: str) -> pd.Series:
     return (w["value"] - w["norm"]).set_axis(w["date"]).rename(f"rain_{country}")
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_queries.py + test_app.py
 def _compare_series(series_id: str) -> pd.Series:
     """Daily series for the Compare page: like _one_series, but rain as mm vs. normal."""
     if series_id.startswith("rain_"):
@@ -262,6 +287,7 @@ def _compare_series(series_id: str) -> pd.Series:
     return _one_series(series_id)
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_queries.py + test_app.py
 def _align(ids: tuple[str, ...], parts: list[pd.Series], start: date | None,
            end: date | None) -> pd.DataFrame:
     """Several series on the trading days of the daily ones, weekly/monthly values carried forward."""
@@ -280,6 +306,7 @@ def _align(ids: tuple[str, ...], parts: list[pd.Series], start: date | None,
     return wide[wide.index.day_of_week < 5]
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_queries.py + test_app.py
 @st.cache_data(show_spinner=False)
 def compare_daily(ids: tuple[str, ...], start: date | None = None,
                   end: date | None = None) -> pd.DataFrame:
@@ -297,6 +324,7 @@ def compare_daily(ids: tuple[str, ...], start: date | None = None,
     return wide.dropna(subset=["cocoa_close"])
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_queries.py + test_app.py
 @st.cache_data(show_spinner=False)
 def compare_monthly() -> pd.DataFrame:
     """Monthly means of cocoa and all 14 comparison series, complete months only, whole history.
@@ -310,6 +338,7 @@ def compare_monthly() -> pd.DataFrame:
         DataFrame indexed by month (first day), one column per series.
     """
     cols = {}
+    # One monthly column per series of the Compare page.
     for sid in config.COMPARE_IDS:
         if sid.startswith("rain_"):
             country = sid.split("_", 1)[1].upper()
@@ -317,6 +346,7 @@ def compare_monthly() -> pd.DataFrame:
             if daily.dropna().empty:
                 cols[sid] = pd.Series(dtype=float)
                 continue
+            # Rain: monthly total (only months with at least 28 days) minus the 1991-2020 normal.
             grouped = daily.resample("MS")
             total = grouped.sum(min_count=1)[grouped.count() >= 28]
             in_norm = (total.index >= config.NORM_START) & (total.index <= config.NORM_END)
@@ -324,6 +354,7 @@ def compare_monthly() -> pd.DataFrame:
             cols[sid] = total - total.index.month.map(norm).to_numpy()
         else:
             cols[sid] = _one_series(sid).resample("MS").mean()
+    # Only complete months, so a running month does not distort the comparison.
     wide = pd.DataFrame(cols)
     last = last_price_date()
     if last is None:
@@ -335,6 +366,7 @@ def compare_monthly() -> pd.DataFrame:
     return wide[wide.index < cutoff]
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_queries.py + test_app.py
 @st.cache_data(show_spinner=False)
 def series(ids: tuple[str, ...], start: date | None = None, end: date | None = None,
            mode: str = "absolute") -> pd.DataFrame:
@@ -355,6 +387,7 @@ def series(ids: tuple[str, ...], start: date | None = None, end: date | None = N
     if not ids:
         return pd.DataFrame(columns=["date"])
     wide = _align(ids, [_one_series(i) for i in ids], start, end)
+    # Index view: each series divided by its first value; others stay in their unit.
     not_indexed = []
     if mode == "index" and not wide.empty:
         for col in wide.columns:
@@ -368,6 +401,7 @@ def series(ids: tuple[str, ...], start: date | None = None, end: date | None = N
     return out
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_queries.py + test_app.py
 @st.cache_data(show_spinner=False)
 def correlations(ids: tuple[str, ...], start: date | None = None, end: date | None = None,
                  basis: str = "changes") -> pd.DataFrame:
@@ -381,6 +415,7 @@ def correlations(ids: tuple[str, ...], start: date | None = None, end: date | No
         DataFrame with series_id, name, correlation, months.
     """
     names = compare_choices()
+    # Monthly mean of cocoa against each chosen series in the period.
     cocoa = _one_series("cocoa_close").resample("MS").mean()
     rows = []
     for sid in ids:
@@ -390,6 +425,7 @@ def correlations(ids: tuple[str, ...], start: date | None = None, end: date | No
         pair = pd.concat([cocoa.rename("a"), other.rename("b")], axis=1).dropna()
         lo, hi = _period(start, end)
         pair = pair[(pair.index >= lo) & (pair.index <= hi)]
+        # Basis "changes": % changes, or plain differences for series that can be negative.
         if basis == "changes":
             a = pair["a"].pct_change()
             b = pair["b"].diff() if (pair["b"] <= 0).any() else pair["b"].pct_change()
@@ -402,6 +438,7 @@ def correlations(ids: tuple[str, ...], start: date | None = None, end: date | No
 
 
 # ---------- Overview: key figures ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_queries.py + test_app.py
 @st.cache_data(show_spinner=False)
 def kpis(currency: str = "USD") -> dict:
     """Key figures for the Overview page (R3-S7), all computed from the newest data.
@@ -412,6 +449,7 @@ def kpis(currency: str = "USD") -> dict:
         roni_phase, chf_per_usd, fx_date. A value is None if its data is missing.
     """
     out: dict = {}
+    # Last price and change over one month.
     p = price(currency=currency)
     if not p.empty:
         last = p.iloc[-1]
@@ -419,12 +457,14 @@ def kpis(currency: str = "USD") -> dict:
         month_ago = p[p["date"] <= last["date"] - pd.DateOffset(months=1)]
         out["change_1m_pct"] = (float(last["close"] / month_ago.iloc[-1]["close"] - 1) * 100
                                 if not month_ago.empty else None)
+    # Rain vs. normal for each country.
     out["rain_anomaly"] = {}
     for code in COUNTRIES:
         w = _weather_with_norm(code, "rain")
         if not w.empty:
             out["rain_anomaly"][code] = float(w.iloc[-1]["anomaly"])
             out["rain_date"] = w.iloc[-1]["date"].date()
+    # Newest El Niño value and the latest exchange rate.
     e = enso()
     if not e.empty:
         last = e.iloc[-1]
@@ -437,16 +477,19 @@ def kpis(currency: str = "USD") -> dict:
 
 
 # ---------- Data page ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_queries.py + test_app.py
 @st.cache_data(show_spinner=False)
 def data_overview() -> pd.DataFrame:
     """One row per series: period, newest date, rows, longest gap, last update status (R2-S7).
 
     Cached (it reads about 80,000 weather dates); clear_cache() after an update.
     """
+    # Latest update result per source.
     log = db.read("SELECT source, status, run_at, message FROM update_log "
                   "WHERE id IN (SELECT MAX(id) FROM update_log GROUP BY source)")
     log = log.set_index("source")
     rows = []
+    # Per catalog series: dates from its table, then first/last date, rows and gaps.
     for s in catalog.SERIES:
         if s.table == "series_values":
             dates = db.read("SELECT date FROM series_values WHERE series_id = ? ORDER BY date",
@@ -482,6 +525,7 @@ def data_overview() -> pd.DataFrame:
 TABLES: tuple[str, ...] = ("prices", "weather_daily", "enso", "series_values")
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_queries.py + test_app.py
 @st.cache_data(show_spinner=False)
 def db_summary() -> dict:
     """Size of the database for the pipeline on the Data page (R2-S4).
@@ -491,6 +535,7 @@ def db_summary() -> dict:
         first and last (oldest and newest date of any value, or None) and size_mb.
     """
     per_table, firsts, lasts = {}, [], []
+    # Rows and date range of every table, plus the file size.
     for table in TABLES:
         col = "month" if table == "enso" else "date"
         r = db.read(f"SELECT COUNT(*) AS n, MIN({col}) AS lo, MAX({col}) AS hi FROM {table}")
@@ -505,6 +550,7 @@ def db_summary() -> dict:
             "size_mb": path.stat().st_size / 1e6 if path.exists() else 0.0}
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_queries.py + test_app.py
 def last_update_run() -> dict:
     """Latest log entry per series and the number of all checks so far (not cached, small).
 
@@ -519,12 +565,14 @@ def last_update_run() -> dict:
             "errors": int(counts["bad"].iloc[0] or 0)}
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_queries.py + test_app.py
 @st.cache_data(show_spinner=False)
 def series_recent(series_id: str, years: int = 5) -> pd.Series:
     """Monthly means of one series over its last `years` years (mini line on the Data page).
 
     Weather = monthly rain in mm, mean of the 6 locations; El Niño = RONI.
     """
+    # Each kind of series has its own table and monthly aggregation.
     if series_id == "weather":
         df = db.read("SELECT date, AVG(precip_mm) AS v FROM weather_daily GROUP BY date")
         how = "sum"
@@ -540,12 +588,14 @@ def series_recent(series_id: str, years: int = 5) -> pd.Series:
         how = "mean"
     if df.empty:
         return pd.Series(dtype=float)
+    # Last `years` years as monthly values.
     s = df.assign(date=pd.to_datetime(df["date"])).set_index("date")["v"].sort_index()
     s = s[s.index > s.index.max() - pd.DateOffset(years=years)]
     m = s.resample("MS").sum() if how == "sum" else s.resample("MS").mean()
     return m.dropna()
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_queries.py + test_app.py
 def freshness() -> dict:
     """How old the data is: last successful update and its age in days (R2-S5, notice in app.py).
 
@@ -562,6 +612,7 @@ def freshness() -> dict:
 
 
 # ---------- Purchase decisions (Procurement, markers on the price chart) ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_queries.py + test_app.py
 def purchases() -> pd.DataFrame:
     """All saved purchase decisions, newest first."""
     df = db.read("SELECT id, purchase_date, quantity_t, price_usd_t, note FROM purchases "
@@ -570,6 +621,7 @@ def purchases() -> pd.DataFrame:
 
 
 # ---------- Model page and Procurement hint (R5) ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_queries.py + test_app.py
 @st.cache_data(show_spinner=False)
 def model_results() -> dict:
     """Train and test the own model once per data state (cocoa_risk/model_logic.py).
@@ -580,6 +632,7 @@ def model_results() -> dict:
     """
     from cocoa_risk import model_logic  # imported here: scikit-learn loads only when needed
 
+    # Rain per country and day, then all model inputs in one object.
     rain = db.read("SELECT w.date, p.country, AVG(w.precip_mm) AS precip_mm FROM weather_daily w "
                    "JOIN weather_points p USING (point_id) GROUP BY w.date, p.country ORDER BY w.date")
     inputs = model_logic.Inputs(

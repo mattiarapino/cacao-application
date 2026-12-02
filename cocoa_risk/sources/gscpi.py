@@ -25,6 +25,7 @@ DOWNLOAD_URL = ("https://www.newyorkfed.org/medialibrary/research/interactives/g
 SHEET_HINT = "monthly"  # the sheet "GSCPI Monthly Data"
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_gscpi.py
 def parse(content: bytes, series_id: str) -> pd.DataFrame:
     """Read the monthly sheet of the Excel file into rows for series_values.
 
@@ -34,20 +35,24 @@ def parse(content: bytes, series_id: str) -> pd.DataFrame:
     Returns:
         DataFrame with date (first day of the month), series_id, value.
     """
+    # Read all sheets and take the one with the index values (fallback: the first).
     sheets = pd.read_excel(io.BytesIO(content), sheet_name=None, header=None, engine="calamine")
     name = next((n for n in sheets if SHEET_HINT in n.lower()), next(iter(sheets)))
     raw = sheets[name]
+    # First column month, second column index value.
     df = pd.DataFrame({
         "date": pd.to_datetime(raw.iloc[:, 0], errors="coerce", format="mixed"),
         "value": pd.to_numeric(raw.iloc[:, 1], errors="coerce"),
     }).dropna()
     if df.empty:
         raise ValueError(f"No GSCPI values found in sheet '{name}'")
+    # Store every value on the first day of its month.
     df["date"] = df["date"].dt.to_period("M").dt.start_time.dt.strftime("%Y-%m-%d")
     df.insert(1, "series_id", series_id)
     return df.drop_duplicates("date", keep="last").reset_index(drop=True)
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_gscpi.py
 def fetch(series: Series, start: date, end: date) -> pd.DataFrame:
     """Download the file (small, always complete) and keep the months in [start, end]."""
     df = parse(http.get(DOWNLOAD_URL).content, series.series_id)

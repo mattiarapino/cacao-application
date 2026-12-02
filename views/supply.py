@@ -37,28 +37,46 @@ LAYERS_KEY = "crt_supply_layers"
 COMPARE_KEY = "crt_supply_compare_year"
 SEASON_KEY = "crt_supply_share_season"
 POINT_KEY = "crt_supply_point"
+# Last selection seen in the table and in the point map: only a change there acts, and
+# a deselection clears the highlight (team feedback: it stayed after deselecting).
+PREV_KEYS = {"table": "crt_supply_prev_table", "map": "crt_supply_prev_map"}
+
+
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
+def _pick(source: str, pid: str | None) -> None:
+    """Apply a new selection (or deselection, pid None) from the table or the map."""
+    if st.session_state.get(PREV_KEYS[source]) == pid:
+        return
+    st.session_state[PREV_KEYS[source]] = pid
+    if pid is not None or st.session_state.get(POINT_KEY) is not None:
+        st.session_state[POINT_KEY] = pid
+        st.rerun()
 VALUES_KEY = "crt_supply_heat_values"
 GEO_FILE = config.ASSETS_DIR / "geo" / "africa_110m.geojson"
 ZOOM_LON, ZOOM_LAT = (-9.0, 1.6), (3.9, 11.4)
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _page_exists(page: str) -> bool:
     """True if the page is registered in the navigation (config.NAV_ITEMS)."""
     return any(item["file"] == page for item in config.NAV_ITEMS)
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _signed(value: float, decimals: int = 0) -> str:
     """+59 / −12 with a real minus sign."""
     return f"{value:+.{decimals}f}".replace("-", "−")
 
 
 # ---------- Cached helpers (simple parameters only) ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 @st.cache_data(show_spinner=False)
 def _geojson() -> dict:
     """Outlines of the African countries (Natural Earth 1:110m, stored in assets/geo)."""
     return json.loads(GEO_FILE.read_text(encoding="utf-8"))
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 @st.cache_data(show_spinner=False)
 def _monthly(country: str, variable: str) -> pd.DataFrame:
     """Monthly anomaly of the whole history for one country and variable."""
@@ -66,6 +84,7 @@ def _monthly(country: str, variable: str) -> pd.DataFrame:
     return sl.monthly_anomaly(queries.weather_daily(country)[column], variable)
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 @st.cache_data(show_spinner=False)
 def _band(country: str, variable: str) -> pd.DataFrame:
     """Normal band 1991–2020 of the season profile."""
@@ -73,6 +92,7 @@ def _band(country: str, variable: str) -> pd.DataFrame:
     return sl.normal_band(queries.weather_daily(country)[column], variable)
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 @st.cache_data(show_spinner=False)
 def _points() -> pd.DataFrame:
     """Last 30 days at each of the 6 locations."""
@@ -80,18 +100,21 @@ def _points() -> pd.DataFrame:
 
 
 # ---------- 1. Head ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def render_head() -> None:
     """Kicker, question as title and one sentence (R1)."""
     ui.page_head(txt.KICKER, txt.TITLE, txt.INTRO)
 
 
 # ---------- 2. Settings ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def render_settings(last_day: date) -> dict:
     """Settings bar: country, variable (page own) and period (shared across pages, R4-S7).
 
     Returns:
         Dict with country, variable, period, start, end.
     """
+    # Defaults: Côte d'Ivoire and rain; the period is shared with the other pages.
     st.session_state.setdefault(COUNTRY_KEY, "CIV")
     st.session_state.setdefault(VARIABLE_KEY, "rain")
     with ui.settings_bar(PAGE):
@@ -107,8 +130,10 @@ def render_settings(last_day: date) -> dict:
 
 
 # ---------- 3. Where the cocoa grows ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _outline_trace(features: list[dict], fill: str, line: str, width: float) -> go.Scatter:
     """All polygons of the given countries as one filled line trace (lon = x, lat = y)."""
+    # All country outlines as one line trace; None breaks the line between two shapes.
     xs: list[float | None] = []
     ys: list[float | None] = []
     for feature in features:
@@ -122,13 +147,16 @@ def _outline_trace(features: list[dict], fill: str, line: str, width: float) -> 
                       line={"color": line, "width": width}, hoverinfo="skip")
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _africa_figure() -> go.Figure:
     """Africa in Areia, Côte d'Ivoire and Ghana in Vinho, a box around the zoomed map."""
+    # Côte d'Ivoire and Ghana in Vinho, the rest of Africa in Areia.
     feats = _geojson()["features"]
     core = [f for f in feats if f["properties"]["iso"] in ("CIV", "GHA")]
     rest = [f for f in feats if f["properties"]["iso"] not in ("CIV", "GHA")]
     fig = go.Figure(_outline_trace(rest, P["areia"], C["minor"], 0.5))
     fig.add_trace(_outline_trace(core, P["vinho"], P["vinho"], 0.5))
+    # Box that marks the area of the zoomed map next to it.
     lon0, lon1 = ZOOM_LON
     lat0, lat1 = ZOOM_LAT
     fig.add_trace(go.Scatter(x=[lon0, lon1, lon1, lon0, lon0], y=[lat0, lat0, lat1, lat1, lat0],
@@ -137,6 +165,7 @@ def _africa_figure() -> go.Figure:
     return charts.map_layout(fig, (-19, 52), (-36, 38), height=340)
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _points_figure(points: pd.DataFrame, country: str, selected: str | None) -> go.Figure:
     """The two countries with the 6 weather points and the export ports."""
     near = ("LBR", "GIN", "MLI", "BFA", "TGO", "SLE", "BEN")
@@ -188,11 +217,13 @@ def _points_figure(points: pd.DataFrame, country: str, selected: str | None) -> 
 MAP_CONFIG: dict = {**charts.CHART_CONFIG, "displayModeBar": False}
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _map(fig: go.Figure, key: str) -> None:
     """Show a map figure without the Plotly toolbar (it would cover the small maps)."""
     st.plotly_chart(fig, width="stretch", key=key, config=MAP_CONFIG, theme=None)
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _box_note(body: str, name: str) -> None:
     """Caption at the foot of one of the three boxes: same size in all three, and pushed to
     the bottom, so the three captions start on one line."""
@@ -200,11 +231,13 @@ def _box_note(body: str, name: str) -> None:
         st.html(f'<div class="crt-boxnote">{body}</div>')
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 @st.fragment
 def render_share() -> None:
     """Share of Côte d'Ivoire and Ghana in world production, season selectable (R1-S1, R4)."""
     try:
         st.html(f'<p class="crt-settings__title">{escape(txt.SHARE_TITLE)}</p>')
+        # Season toggle, then the share as a big number with a sentence.
         st.session_state.setdefault(SEASON_KEY, txt.SHARE_SEASONS[0])
         season = st.segmented_control("Season", txt.SHARE_SEASONS, key=SEASON_KEY, required=True,
                                       label_visibility="collapsed") or txt.SHARE_SEASONS[0]
@@ -212,6 +245,7 @@ def render_share() -> None:
         st.html(f'<p class="crt-share__big">{sh["both"]:.0f} %</p><p class="crt-share__text">'
                 + escape(txt.SHARE_TEXT.format(season=season, both=sh["tonnes_both"],
                                                world=sh["tonnes_world"])) + "</p>")
+        # Stacked bar: Côte d'Ivoire, Ghana and the rest of the world.
         fig = go.Figure()
         for part, name, color in (("civ", "Côte d'Ivoire", C["main"]), ("gha", "Ghana", C["second"]),
                                   ("rest", "Rest of world", C["grid"])):
@@ -227,6 +261,7 @@ def render_share() -> None:
                 + "".join(f'<span><b>{sh[k]:.0f}\u00a0%</b>{escape(n)}</span>' for k, n in
                           (("civ", "Côte d'Ivoire"), ("gha", "Ghana"), ("rest", "Rest of world")))
                 + "</p>")
+        # Source note; the 2022/23 column is marked "Estimates" in the ICCO bulletin.
         status = " (labelled “Estimates” in the bulletin)" if season == "2022/23" else ""
         note = txt.SHARE_NOTE.format(source=references.short("icco_2025"), season=season,
                                      status=status)
@@ -235,8 +270,10 @@ def render_share() -> None:
         st.error(ui.SECTION_ERROR, icon=":material/error:")
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _points_table(points: pd.DataFrame, selected: str | None) -> None:
     """Table of the locations of the chosen country; the selected one is highlighted."""
+    # Table of the 30-day values per location, with units in the column names.
     table = pd.DataFrame({
         "Location": points["name"],
         "Country": points["country"].map(txt.COUNTRIES),
@@ -246,6 +283,7 @@ def _points_table(points: pd.DataFrame, selected: str | None) -> None:
         "Rain vs. normal [%]": points["rain_pct"].round(0),
         "Temp. vs. normal [°C]": points["temp_diff"].round(1),
     })
+    # Highlight the row of the selected location.
     styler = table.style.apply(
         lambda row: [f"background-color: {P['areia']}; font-weight: 700"
                      if points.iloc[row.name]["point_id"] == selected else "" for _ in row],
@@ -259,18 +297,17 @@ def _points_table(points: pd.DataFrame, selected: str | None) -> None:
             "Rain vs. normal [%]": st.column_config.NumberColumn(format="%+.0f"),
             "Temp. vs. normal [°C]": st.column_config.NumberColumn(format="%+.1f"),
         })
+    # A selected or deselected row updates the shared selection.
     rows = event.selection.rows if event and event.selection else []
-    if rows:
-        pid = points.iloc[rows[0]]["point_id"]
-        if st.session_state.get(POINT_KEY) != pid:
-            st.session_state[POINT_KEY] = pid
-            st.rerun()
+    _pick("table", points.iloc[rows[0]]["point_id"] if rows else None)
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 @ui.safe_section
 def render_geography(s: dict) -> None:
     """Facts, Africa map, zoomed map with the 6 points, share and the table of locations."""
     with ui.section(txt.GEO_TITLE, txt.GEO_TEXT, "supply-geo", boxed=False):
+        # Three fixed facts from the ICCO tonnes (share, harvest drop, crop size).
         sh, icco = sl.share("2022/23"), references.short("icco_2025")
         drop = sl.harvest_change()
         a = sum(facts.ICCO_PRODUCTION["2022/23"][k] for k in ("CIV", "GHA")) / 1000
@@ -284,13 +321,16 @@ def render_geography(s: dict) -> None:
                       txt.FACT_CROP_NOTE.format(mid=facts.CIV_MID_CROP.text,
                                                 source=references.parenthetical("icco_faq"))),
         ], key="supply-facts")
+        # Locations and the currently selected one (map and table share it).
         points = _points()
         selected = st.session_state.get(POINT_KEY)
         cols = st.columns(3, gap="small")  # same grid as the 3 key figures above (Mattia 26.11.)
+        # Box 1: Africa map with the zoom area.
         with cols[0], st.container(key="crt-box-supply-africa", height="stretch"):
             st.html(f'<p class="crt-settings__title">{escape(txt.AFRICA_TITLE)}</p>')
             _map(_africa_figure(), "crt-supply-map-africa")
             _box_note(f"<p>{escape(txt.AFRICA_LEGEND)}</p>", "africa")
+        # Box 2: zoomed map with the six weather points; a click selects one.
         with cols[1], st.container(key="crt-box-supply-points", height="stretch"):
             st.html(f'<p class="crt-settings__title">{escape(txt.POINTS_TITLE)}</p>')
             if points.empty:
@@ -302,9 +342,7 @@ def render_geography(s: dict) -> None:
                                         on_select="rerun", selection_mode="points")
                 picked = [p.get("customdata") for p in (event.selection.points if event else [])
                           if p.get("customdata")]
-                if picked and picked[0] != selected:
-                    st.session_state[POINT_KEY] = picked[0]
-                    st.rerun()
+                _pick("map", picked[0] if picked else None)
                 marks = {"dry": f'<span style="color:{C["main"]}">●</span>',
                          "wet": f'<span style="color:{C["minor"]}">●</span>',
                          "port": f'<span style="color:{P["verde"]}">□</span>'}
@@ -312,22 +350,27 @@ def render_geography(s: dict) -> None:
                                  for k, t in txt.POINTS_LEGEND)
                 _box_note(f'<p class="crt-boxnote__items">{legend}</p>'
                           f'<p>{escape(txt.POINTS_HINT)}</p>', "points")
+        # Box 3: share of world production.
         with cols[2], st.container(key="crt-box-supply-share", height="stretch"):
             render_share()
+        # Table of the locations of the chosen country.
         if not points.empty:
             shown = points if s["country"] == "both" else points[points["country"] == s["country"]]
             with st.container(key="crt-box-supply-table"):
                 _points_table(shown.reset_index(drop=True), selected)
-        ui.source_line(["icco_2025", "open_meteo", "era5", "natural_earth"], txt.TABLE_EXTRA)
+        # ICCO is already cited in the boxes above, so it is not repeated here (once per block).
+        ui.source_line(["open_meteo", "era5", "natural_earth"], txt.TABLE_EXTRA)
 
 
 # ---------- 4. Conditions in the last 30 days ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 @ui.safe_section
 def render_conditions(s: dict) -> None:
     """Rain, temperature and El Niño now, each with its date (R3-S7); same numbers as Home."""
     country = s["country"]
     with ui.section(txt.COND_TITLE, txt.COND_TEXT.format(country=txt.COUNTRY_NAMES[country]),
                     "supply-cond", boxed=False):
+        # Newest rain, temperature and El Niño value, each as a key figure.
         rain, temp, enso = (queries.weather(country, "rain"), queries.weather(country, "temperature"),
                             queries.enso())
         metrics = []
@@ -354,6 +397,7 @@ def render_conditions(s: dict) -> None:
             ui.empty_state(txt.NO_WEATHER)
             return
         ui.metric_row(metrics, key="supply-cond")
+        # One sentence on the locations, then the sources.
         points = _points()
         if not points.empty:
             shown = points if country == "both" else points[points["country"] == country]
@@ -362,13 +406,16 @@ def render_conditions(s: dict) -> None:
 
 
 # ---------- 5. Chart 2: price and weather ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _main_figure(prices: pd.DataFrame, monthly: pd.DataFrame, enso: pd.DataFrame, variable: str,
                  layers: list[str]) -> go.Figure:
     """Price (top) and monthly weather anomaly (bottom) on one time axis (R3-S2)."""
+    # Top panel: cocoa price.
     fig = charts.two_panels(270, 170)
     fig.add_trace(go.Scatter(x=prices["date"], y=prices["close"], mode="lines", name="Cocoa price",
                              line={"color": C["main"], "width": 1.3},
                              hovertemplate="%{y:,.0f} USD/t<extra></extra>"), row=1, col=1)
+    # Bottom panel: monthly rain or temperature vs. normal, with hover text per month.
     rain = variable == "rain"
     bad = (monthly["anomaly"] < 0) if rain else (monthly["anomaly"] > 0)  # drier / warmer
     roni = enso.set_index("month")["roni"] if not enso.empty else pd.Series(dtype=float)
@@ -387,6 +434,7 @@ def _main_figure(prices: pd.DataFrame, monthly: pd.DataFrame, enso: pd.DataFrame
                 "opacity": [0.5 if p else 1 for p in monthly["partial"]]},
         text=texts, textposition="none", hovertemplate="%{text}<extra></extra>",
         name="Weather"), row=2, col=1)
+    # Optional layer: shaded El Niño / La Niña phases, labelled if wide enough.
     if txt.LAYER_ENSO in layers and not enso.empty:
         runs = sl.enso_phases(enso)
         charts.phase_bands(fig, runs, rows=(1, 2))
@@ -396,6 +444,7 @@ def _main_figure(prices: pd.DataFrame, monthly: pd.DataFrame, enso: pd.DataFrame
                                    yanchor="bottom", text=phase.upper(), showarrow=False,
                                    font={"size": 10, "color": P["verde"]},
                                    bgcolor="rgba(255,255,255,0.8)")
+    # Optional layer: price high and the most extreme weather month.
     if txt.LAYER_EXTREMES in layers and not prices.empty and not monthly.empty:
         top = prices.loc[prices["close"].idxmax()]
         fig.add_annotation(x=top["date"], y=top["close"], text=f"High {top['close']:,.0f} · "
@@ -409,6 +458,7 @@ def _main_figure(prices: pd.DataFrame, monthly: pd.DataFrame, enso: pd.DataFrame
                            text=label, showarrow=True, arrowhead=0, ax=40,
                            ay=14 if rain else -14, font={"size": 11, "color": P["vinho"]},
                            bgcolor=P["white"], row=2, col=1)
+    # Shared style and units of both panels.
     charts.base_layout(fig, y_title="USD/t", height=440, hovermode="x unified")
     unit = "%" if rain else "°C"
     fig.update_yaxes(ticksuffix=f" {unit}", tickformat="+.0f" if rain else "+.1f", row=2, col=1)
@@ -420,9 +470,11 @@ def _main_figure(prices: pd.DataFrame, monthly: pd.DataFrame, enso: pd.DataFrame
     return fig
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 @ui.safe_section
 def render_price_weather(s: dict) -> None:
     """Chart 2: cocoa price and the weather of the chosen country on one time axis."""
+    # Prices, monthly weather and El Niño of the chosen period.
     country, variable = s["country"], s["variable"]
     prices = queries.price(s["start"], s["end"])
     monthly = _monthly(country, variable)
@@ -432,6 +484,7 @@ def render_price_weather(s: dict) -> None:
                                       country=txt.COUNTRY_NAMES[country],
                                       start=f"{s['start']:%B %Y}", end=fmt.fmt_day(s["end"]))
     with ui.section(txt.MAIN_TITLE, title_text, "supply-main"):
+        # Layer toggles, the chart, a sentence on the period and the sources.
         if prices.empty or monthly.empty:
             ui.empty_state(txt.NO_WEATHER)
             return
@@ -446,6 +499,7 @@ def render_price_weather(s: dict) -> None:
 
 
 # ---------- 6. Season against the normal range ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 @st.fragment
 def render_season(country: str, variable: str) -> None:
     """This year (and a comparison year) against the normal band 1991–2020."""
@@ -453,11 +507,13 @@ def render_season(country: str, variable: str) -> None:
         name = txt.COUNTRY_NAMES[country]
         with ui.section(txt.SEASON_TITLE[variable], txt.SEASON_TEXT[variable].format(country=name),
                         "supply-season"):
+            # Daily values of this year and the normal band 1991-2020.
             daily = queries.weather_daily(country)[sl.VARIABLES[variable][0]]
             band = _band(country, variable)
             if daily.dropna().empty or band.empty:
                 ui.empty_state(txt.NO_WEATHER)
                 return
+            # Compare with one of the last six years (optional).
             year = daily.dropna().index[-1].year
             years = [str(y) for y in range(year - 6, year)]
             st.session_state.setdefault(COMPARE_KEY, str(txt.COMPARE_DEFAULT)
@@ -465,6 +521,7 @@ def render_season(country: str, variable: str) -> None:
             other = st.pills(txt.COMPARE_LABEL, [txt.COMPARE_NONE] + years, key=COMPARE_KEY,
                              selection_mode="single")
             unit = sl.VARIABLES[variable][2]
+            # Normal range p10-p90 as a shaded band, average as a dashed line.
             x = [sl.day_to_date(d) for d in band.index]
             fig = go.Figure()
             fig.add_trace(go.Scatter(x=x, y=band["high"], mode="lines", line={"width": 0},
@@ -475,6 +532,7 @@ def render_season(country: str, variable: str) -> None:
             fig.add_trace(go.Scatter(x=x, y=band["mean"], mode="lines", name="Average 1991–2020",
                                      line={"color": C["minor"], "dash": "dot", "width": 1.5},
                                      hovertemplate=f"Average %{{y:,.1f}} {unit}<extra></extra>"))
+            # Optional comparison year, then the current year on top.
             if other and other != txt.COMPARE_NONE:
                 prof = sl.season_profile(daily, variable, int(other))
                 fig.add_trace(go.Scatter(x=[sl.day_to_date(d) for d in prof.index], y=prof,
@@ -486,6 +544,7 @@ def render_season(country: str, variable: str) -> None:
                                      mode="lines", name=str(year),
                                      line={"color": C["main"], "width": 2},
                                      hovertemplate=f"{year}: %{{y:,.1f}} {unit}<extra></extra>"))
+            # Shared style, months on the x axis, legend below.
             charts.base_layout(fig, y_title=unit, height=340, y_format=",.0f" if variable == "rain"
                                else ".1f")
             fig.update_xaxes(tickformat="%b", hoverformat="%d %b", dtick="M2")
@@ -500,10 +559,12 @@ def render_season(country: str, variable: str) -> None:
 
 
 # ---------- 7. El Niño index ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 @ui.safe_section
 def render_enso(s: dict) -> None:
     """Monthly El Niño index (RONI) in the period, with the ±0.5 thresholds."""
     with ui.section(txt.ENSO_TITLE, txt.ENSO_TEXT, "supply-enso"):
+        # Bars per season: El Niño dark, La Niña light, neutral in grid colour.
         enso = queries.enso(s["start"], s["end"])
         if enso.empty:
             ui.empty_state(txt.NO_WEATHER)
@@ -516,6 +577,7 @@ def render_enso(s: dict) -> None:
                                marker={"color": colors, "line": {"color": C["minor"], "width": 0.5}},
                                text=text, textposition="none",
                                hovertemplate="%{text}<extra></extra>"))
+        # Thresholds ±0.5 with their names, and the latest value labelled.
         for y, name in ((0.5, "El Niño"), (-0.5, "La Niña")):
             fig.add_hline(y=y, line={"color": C["second"], "width": 1, "dash": "dash"})
             fig.add_annotation(xref="paper", x=1.005, xanchor="left", y=y, text=name,
@@ -525,6 +587,7 @@ def render_enso(s: dict) -> None:
                            text=f"<b>{_signed(last['roni'], 2)}</b> {last['season']} "
                                 f"{last['month'].year}", showarrow=False, yshift=12,
                            xanchor="right", font={"size": 11, "color": P["vinho"]})
+        # Shared style, then chart, sentence and sources.
         charts.base_layout(fig, y_title="RONI", y_format="+.1f", height=320, hovermode="closest")
         fig.update_layout(margin={"r": 70}, bargap=0.1)
         charts.show(fig, "crt-supply-chart-enso")
@@ -533,6 +596,7 @@ def render_enso(s: dict) -> None:
 
 
 # ---------- 8. Every month since 2000 ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 @ui.safe_section
 def render_heatmap(s: dict) -> None:
     """Monthly anomaly of every month since 2000 (always all years)."""
@@ -540,6 +604,7 @@ def render_heatmap(s: dict) -> None:
     rain = variable == "rain"
     with ui.section(txt.HEAT_TITLE[variable],
                     txt.HEAT_TEXT.format(country=txt.COUNTRY_NAMES[country]), "supply-heat"):
+        # Monthly anomalies as a years x months table since 2000.
         monthly = _monthly(country, variable)
         if monthly.empty:
             ui.empty_state(txt.NO_WEATHER)
@@ -548,6 +613,7 @@ def render_heatmap(s: dict) -> None:
         table = sl.heatmap_table(monthly, 2000, last_year)
         st.session_state.setdefault(VALUES_KEY, True)
         show_values = st.toggle(txt.HEAT_VALUES, key=VALUES_KEY)
+        # Cell texts and hover texts.
         z = table.to_numpy(dtype=float)
         decimals = 0 if rain else 1
         cells = [["" if np.isnan(v) else _signed(v, decimals) for v in row] for row in z]
@@ -555,6 +621,7 @@ def render_heatmap(s: dict) -> None:
                                   (f"{_signed(v)} % rain vs. normal" if rain
                                    else f"{_signed(v, 1)} °C vs. normal"))
                   for m, v in zip(sl.MONTHS, row)] for y, row in zip(table.index, z)]
+        # Colour scale capped at ±60 % (rain) or ±1.5 °C (temperature).
         limit = 60 if rain else 1.5
         # Rain: drier = Vinho, wetter = Verde. Temperature: warmer = Vinho, cooler = Verde.
         scale = ([[0, C["main"]], [0.5, P["white"]], [1, C["second"]]] if rain
@@ -565,6 +632,7 @@ def render_heatmap(s: dict) -> None:
             customdata=hover, hovertemplate="%{customdata}<extra></extra>", colorscale=scale,
             zmin=-limit, zmax=limit, zmid=0, showscale=False, xgap=1, ygap=1,
             textfont={"size": 9}))
+        # Shared style; months on top, years from top to bottom.
         charts.base_layout(fig, hovermode="closest", height=60 + 20 * len(table))
         fig.update_layout(margin={"t": 32, "b": 8, "l": 48})
         fig.update_xaxes(side="top", linecolor=P["white"], ticks="", fixedrange=True)
@@ -578,6 +646,7 @@ def render_heatmap(s: dict) -> None:
 
 
 # ---------- 9. How to read this page ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def render_limits() -> None:
     """Three fixed limits of the page (R1-S2) and the link to all sources."""
     with ui.section(txt.LIMITS_TITLE, txt.LIMITS_TEXT, "supply-limits", boxed=False):
@@ -589,13 +658,16 @@ def render_limits() -> None:
 
 
 # ---------- Page ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def main() -> None:
     """Build the page in mockup order."""
+    # Head; without price or weather data the page stops here.
     render_head()
     last_day = queries.last_price_date()
     if last_day is None or queries.weather_daily("CIV").empty:
         ui.empty_state(txt.NO_WEATHER)
         return
+    # Settings, then the sections in page order.
     s = render_settings(last_day)
     render_geography(s)
     render_conditions(s)
@@ -606,4 +678,5 @@ def main() -> None:
     render_limits()
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 main()

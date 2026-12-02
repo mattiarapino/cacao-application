@@ -44,12 +44,14 @@ FORM_KEY = "crt_proc_form"
 NBSP = " "
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _signed(value: float, decimals: int = 0) -> str:
     """+20 / −13 with a real minus sign; a value that rounds to zero has no sign."""
     text = f"{value:+,.{decimals}f}"
     return text[1:] if float(text.replace(",", "")) == 0 else text.replace("-", "−")
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _money(value: float, cur: str, signed: bool = False) -> str:
     """"CHF 23.4 m", "+CHF 4.7 m", "USD 840 k" (below 1 million in thousands)."""
     sign = ("+" if value > 0 else "−" if value < 0 else "") if signed else ("−" if value < 0 else "")
@@ -58,6 +60,7 @@ def _money(value: float, cur: str, signed: bool = False) -> str:
     return f"{sign}{cur} {body}"
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _money_range(lo: float, hi: float, cur: str) -> str:
     """"USD 42.9–72.8 m" when both ends are in millions, else two full amounts."""
     a, b = _money(lo, cur), _money(hi, cur)
@@ -66,24 +69,28 @@ def _money_range(lo: float, hi: float, cur: str) -> str:
     return f"{a} – {b}"
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _plural(n: int, word: str) -> str:
     """"purchase" / "purchases" depending on n."""
     return word if n == 1 else word + "s"
 
 
 # ---------- Cached helpers (simple parameters only) ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 @st.cache_data(show_spinner=False)
 def _moves(days: int) -> pd.Series:
     """All historical price changes over `days` trading days, in % (basis of the ranges)."""
     return pl.historical_moves(queries.price()["close"], days)
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 @st.cache_data(show_spinner=False)
 def _fx_moves() -> pd.Series:
     """Historical 3-month changes of USD/CHF in %, for the help line under the heatmap."""
     return pl.historical_moves(queries.fx_chf_per_usd(), pl.HORIZONS[3])
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 @st.cache_data(show_spinner=False)
 def _replay(months: int) -> tuple[dict, str, str]:
     """Strategy replay over all start months, plus the first and last month as text."""
@@ -95,6 +102,7 @@ def _replay(months: int) -> tuple[dict, str, str]:
 
 
 # ---------- 1. Head ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def render_head() -> None:
     """Kicker, title, one sentence and the row of 4 steps (R1)."""
     ui.page_head(txt.KICKER, txt.TITLE, txt.INTRO)
@@ -102,20 +110,24 @@ def render_head() -> None:
 
 
 # ---------- 2. Settings ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _qty_changed() -> None:
     """Typed quantity: highlight the matching quick pick, or none."""
     qty = st.session_state[QTY_KEY]
     st.session_state[PICK_KEY] = qty if qty in txt.QTY_PICKS else None
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _pick_changed() -> None:
     """Quick pick clicked: copy it into the number field (clicking it again unselects it)."""
     if st.session_state[PICK_KEY] is not None:
         st.session_state[QTY_KEY] = st.session_state[PICK_KEY]
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def render_settings() -> dict:
     """Currency (shared with other pages) and quantity with quick picks (same numbers as Home)."""
+    # Defaults for quantity; currency is shared with the other pages.
     st.session_state.setdefault(QTY_KEY, txt.QTY_DEFAULT)
     st.session_state.setdefault(PICK_KEY, txt.QTY_DEFAULT)
     with ui.settings_bar(PAGE):
@@ -128,8 +140,10 @@ def render_settings() -> dict:
     return {"cur": cur, "q": int(st.session_state[QTY_KEY] or 0)}
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _market() -> dict | None:
     """Newest close (USD/t) and USD/CHF with their dates."""
+    # Last close and the latest USD/CHF rate; no price data means no page.
     p = queries.price()
     if p.empty:
         return None
@@ -140,26 +154,32 @@ def _market() -> dict | None:
             "fx_day": fx.index[-1].date() if not fx.empty else None}
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _rate(m: dict, cur: str) -> float | None:
     """Conversion factor for the chosen currency (None: CHF without a rate)."""
     return 1.0 if cur == "USD" else m["fx"]
 
 
 # ---------- 3. Key figures ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def render_kpis(s: dict, m: dict) -> None:
     """Four key figures: price, USD/CHF, cost of the quantity and its 90 % range in 3 months."""
+    # Rate of the chosen currency; without it no CHF figures.
     cur, q = s["cur"], s["q"]
     rate = _rate(m, cur)
     if rate is None:
         ui.empty_state(txt.NO_FX)
         return
+    # Price and its note in the chosen currency.
     price = m["price"] * rate
     note_price = f"CC=F, {fmt.fmt_day(m['price_day'])}"
     if cur == "CHF":
         note_price = f"{fmt.fmt_int(m['price'])} USD/t × {m['fx']:.4f}, {fmt.fmt_day(m['price_day'])}"
+    # Typical 3-month move and the total cost of the quantity.
     moves = _moves(pl.HORIZONS[3])
     stats = pl.move_stats(moves, 0)
     total = pl.cost(q, m["price"], rate)
+    # Four key figures in one row.
     metrics = [
         ui.Metric(txt.KPI_PRICE, f"{fmt.fmt_int(price)} {cur}/t", note_price),
         ui.Metric(txt.KPI_FX, f"{m['fx']:.4f}" if m["fx"] else "–",
@@ -175,9 +195,11 @@ def render_kpis(s: dict, m: dict) -> None:
 
 
 # ---------- Model hint (R5 output used for the purchase decision) ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 @ui.safe_section
 def render_model_hint(s: dict, m: dict) -> None:
     """Short box with the own model's forecast swing, applied to the chosen quantity."""
+    # Only with a rate and a quantity: train (or read cached) the model.
     rate = _rate(m, s["cur"])
     if rate is None or not s["q"]:
         return
@@ -186,6 +208,7 @@ def render_model_hint(s: dict, m: dict) -> None:
     if not r:
         return
     with ui.section(mtxt.PROC_TITLE, mtxt.PROC_TEXT, "proc-model"):
+        # Forecast swing applied to the cost of this quantity, with a link to the model page.
         total = pl.cost(s["q"], m["price"], rate)
         sw = r["swing"] / 100
         text = mtxt.PROC_SENTENCE.format(
@@ -198,6 +221,7 @@ def render_model_hint(s: dict, m: dict) -> None:
 
 
 # ---------- 4. Step 1: scenario ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _scenario_figure(q: float, price: float, rate: float, cur: str, change: int,
                      hist: pd.DataFrame, stats: dict, h_label: str) -> go.Figure:
     """Top: cost as a function of the price change. Bottom: how often each change happened.
@@ -206,6 +230,7 @@ def _scenario_figure(q: float, price: float, rate: float, cur: str, change: int,
     the historical frequency can be read on one vertical line. The shaded band is the
     middle 90 % of the past moves.
     """
+    # Top panel: total cost as a line over price changes from -50 % to +50 %.
     fig = charts.two_panels(200, 170)
     base = pl.cost(q, price, rate) / 1e6
     xs = np.arange(-50, 51)
@@ -214,6 +239,7 @@ def _scenario_figure(q: float, price: float, rate: float, cur: str, change: int,
                              hovertemplate=f"%{{x:+d}} %: {cur} %{{y:,.1f}} m<extra></extra>"),
                   row=1, col=1)
     fig.add_hline(y=base, line={"color": C["minor"], "dash": "dash", "width": 1}, row=1, col=1)
+    # Today's cost as a point; the chosen change as an arrow to the new cost.
     after = base * (1 + change / 100)
     fig.add_trace(go.Scatter(x=[0], y=[base], mode="markers+text", text=["Today"],
                              textposition="bottom center", hoverinfo="skip",
@@ -229,6 +255,7 @@ def _scenario_figure(q: float, price: float, rate: float, cur: str, change: int,
             textposition="top center" if change > 0 else "bottom center",
             marker={"symbol": "square", "size": 11, "color": P["vinho"]}), row=1, col=1)
     # Bars at least as extreme as the chosen change (same direction) are highlighted.
+    # Bottom panel: how often each change happened; the tail beyond the choice is dark.
     tail = [(c >= change if change > 0 else c <= change) if change else False
             for c in hist["center"]]
     fig.add_trace(go.Bar(x=hist["center"], y=hist["share"], width=4.4,
@@ -236,6 +263,7 @@ def _scenario_figure(q: float, price: float, rate: float, cur: str, change: int,
                          customdata=hist["label"],
                          hovertemplate="%{customdata}: %{y:.1f} % of periods<extra></extra>"),
                   row=2, col=1)
+    # Chosen change as a line, the 5-95 % range of past moves as a band.
     if change:
         fig.add_vline(x=change, line={"color": P["vinho"], "dash": "dash", "width": 1}, row=2, col=1)
     if stats["n"]:
@@ -243,6 +271,7 @@ def _scenario_figure(q: float, price: float, rate: float, cur: str, change: int,
             fig.add_vrect(x0=max(stats["p5"], -55), x1=min(stats["p95"], 55),
                           fillcolor=P["areia"], opacity=0.7, line_width=0, layer="below",
                           row=row, col=1)
+    # Shared style, axes in % and million, panel labels.
     charts.base_layout(fig, height=420, hovermode="closest")
     fig.update_xaxes(range=[-56, 56], tickvals=[-50, -25, 0, 25, 50],
                      ticktext=["≤ −50 %", "−25 %", "0 %", "+25 %", "≥ +50 %"], row=2, col=1)
@@ -259,6 +288,7 @@ def _scenario_figure(q: float, price: float, rate: float, cur: str, change: int,
     return fig
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def render_scenario(s: dict, m: dict) -> None:
     """Step 1: what if the price rises or falls by x %, and how often did that happen (R4-S4).
 
@@ -279,6 +309,7 @@ def render_scenario(s: dict, m: dict) -> None:
                 months = st.segmented_control(txt.SC_HORIZON, list(txt.HORIZON_LABELS),
                                               format_func=txt.HORIZON_LABELS.get,
                                               key=HORIZON_KEY, required=True) or 3
+            # Without a rate or a quantity there is nothing to calculate.
             cur, q = s["cur"], s["q"]
             rate = _rate(m, cur)
             if rate is None:
@@ -287,6 +318,7 @@ def render_scenario(s: dict, m: dict) -> None:
             if q == 0:
                 ui.empty_state(txt.ZERO_QUANTITY)
                 return
+            # Cost after the change and the sentence above the chart.
             sc = pl.scenario(q, m["price"], rate, change)
             verb = "rises" if change >= 0 else "falls"
             st.html(
@@ -296,12 +328,14 @@ def render_scenario(s: dict, m: dict) -> None:
                 f'</span><b>{_money(sc["scenario"], cur)}</b></div>'
                 f'<div class="crt-scn__cell crt-scn__cell--dark"><span>{txt.SC_DIFF}</span>'
                 f'<b>{_money(sc["diff"], cur, signed=True)}</b></div></div>')
+            # Past moves of the chosen horizon, then the chart.
             moves = _moves(pl.HORIZONS[months])
             stats = pl.move_stats(moves, change)
             h_label = txt.HORIZON_LABELS[months]
             charts.show(_scenario_figure(q, m["price"], rate, cur, change, pl.histogram(moves),
                                          stats, h_label), "crt-proc-chart-scenario")
             st.html(f'<p class="crt-source">{escape(txt.SC_LEGEND)}</p>')
+            # Sentence: how often such a move happened, or the usual range if the change is 0.
             step = _money(pl.cost(q, m["price"], rate) * 0.1, cur)
             if change and stats["share"] is not None:
                 sentence = txt.SC_SENTENCE.format(
@@ -320,6 +354,7 @@ def render_scenario(s: dict, m: dict) -> None:
 
 
 # ---------- 5. Step 2: price and franc ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _fx_figure(grid: pd.DataFrame, selected: tuple[int, int] | None) -> go.Figure:
     """Cost in CHF m for price change x USD/CHF change; colour = difference to today."""
     base = grid.loc[0, 0]
@@ -357,11 +392,13 @@ def _fx_figure(grid: pd.DataFrame, selected: tuple[int, int] | None) -> go.Figur
     return fig
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def render_fx(s: dict, m: dict) -> None:
     """Step 2: price and franc together; a click on a cell sets the slider of step 1 (R4-S4)."""
     try:
         ui.anchor("crt-proc-currency")
         with ui.section(txt.FX_TITLE, txt.FX_TEXT, "proc-fx"):
+            # Without a rate or a quantity there is nothing to show.
             q = s["q"]
             if m["fx"] is None:
                 ui.empty_state(txt.NO_FX)
@@ -369,11 +406,13 @@ def render_fx(s: dict, m: dict) -> None:
             if q == 0:
                 ui.empty_state(txt.ZERO_QUANTITY)
                 return
+            # Cost grid (price change x exchange rate change); the slider value is preselected.
             grid = pl.fx_grid(q, m["price"], m["fx"])
             change = int(st.session_state.get(CHANGE_KEY, 20))
             selected = st.session_state.get(CELL_KEY)
             if selected is None or selected[0] != change:
                 selected = (change, 0) if change in grid.columns else None
+            # Grid chart; a click on a cell sets the slider of the scenario above.
             event = st.plotly_chart(_fx_figure(grid, selected), width="stretch",
                                     key="crt-proc-chart-fx", config=charts.CHART_CONFIG,
                                     theme=None, on_select="rerun", selection_mode="points")
@@ -386,6 +425,7 @@ def render_fx(s: dict, m: dict) -> None:
                     st.session_state[CHANGE_PENDING] = cell[0]
                     st.session_state["crt_proc_fx_toast"] = txt.FX_TOAST.format(p=_signed(cell[0]))
                     st.rerun(scope="fragment")  # the scenario above follows
+            # Sentence for the selected cell, then the usual range of the exchange rate.
             if selected:
                 p, f = selected
                 st.html(f'<p class="crt-explain">{escape(txt.FX_SENTENCE.format(q=fmt.fmt_int(q), p=_signed(p), f=_signed(f), v=_money(grid.loc[f, p] * 1e6, "CHF")))} '
@@ -398,6 +438,7 @@ def render_fx(s: dict, m: dict) -> None:
         st.error(ui.SECTION_ERROR, icon=":material/error:")
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 @st.fragment
 def render_scenario_and_fx(s: dict, m: dict) -> None:
     """Scenario and heatmap rerun together: the slider and the selected cell stay in step."""
@@ -409,14 +450,17 @@ def render_scenario_and_fx(s: dict, m: dict) -> None:
 
 
 # ---------- 6. Step 3: strategy replay ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _strategy_figure(r: dict, months: int) -> go.Figure:
     """Range plot per strategy: 90 % whisker, middle 50 % box, median square, worst case diamond."""
+    # Row names and x range with room for the worst-case labels.
     names = [txt.ST_ROWS[k][0].format(m=months) for k in pl.STRATEGIES]
     lo = min(r[k]["p5"] for k in pl.STRATEGIES)
     hi = max(r[k]["p95"] for k in pl.STRATEGIES)
     x_max = hi + max(8.0, (hi - lo) * 0.25)
     x_min = lo - 5
     fig = go.Figure()
+    # Per strategy: 5-95 % range, 25-75 % range, median and worst case.
     for i, k in enumerate(pl.STRATEGIES):
         v = r[k]
         fig.add_trace(go.Scatter(x=[v["p5"], v["p95"]], y=[i, i], mode="lines",
@@ -440,6 +484,7 @@ def _strategy_figure(r: dict, months: int) -> go.Figure:
                 textfont={"size": 10, "color": P["verde"]},
                 marker={"symbol": "diamond", "size": 10, "color": P["verde"]},
                 hovertemplate=f"Worst start month since 2000: {_signed(worst, 1)} %<extra></extra>"))
+    # Zero line and shared style.
     fig.add_vline(x=0, line={"color": C["minor"], "dash": "dot", "width": 1})
     charts.base_layout(fig, height=3 * 64 + 60, hovermode="closest")
     fig.update_yaxes(tickvals=[0, 1, 2], ticktext=[f"<b>{n}</b>" for n in names],
@@ -449,12 +494,14 @@ def _strategy_figure(r: dict, months: int) -> go.Figure:
     return fig
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 @st.fragment
 def render_strategy(s: dict, m: dict) -> None:
     """Step 3: buy today, wait, or spread over m months, replayed on every start month since 2000."""
     try:
         ui.anchor("crt-proc-strategy")
         with ui.section(txt.ST_TITLE, txt.ST_TEXT, "proc-strategy"):
+            # Months to spread over (3, 6, 12) and the replay of all past starts.
             st.session_state.setdefault(MONTHS_KEY, 6)
             months = st.segmented_control(txt.ST_MONTHS, [3, 6, 12], key=MONTHS_KEY,
                                           required=True) or 6
@@ -462,6 +509,7 @@ def render_strategy(s: dict, m: dict) -> None:
             if not r or r["spread"]["n"] == 0:
                 ui.empty_state(txt.NO_DATA)
                 return
+            # Chart, legend and one summary row per strategy.
             charts.show(_strategy_figure(r, months), "crt-proc-chart-strategy")
             st.html(f'<p class="crt-source">{escape(txt.ST_LEGEND)}</p>')
             cur, q = s["cur"], s["q"]
@@ -480,6 +528,7 @@ def render_strategy(s: dict, m: dict) -> None:
                             f'{escape(sub.format(m=months))}</small><span>{escape(span)}</span>'
                             f'<small>{escape(worst)}</small></div>')
             st.html(f'<div class="crt-strat">{"".join(rows)}</div>')
+            # Sentence in money for this quantity; note if spreading halves the worst case.
             if q and rate:
                 total = pl.cost(q, m["price"], rate)
                 sentence = txt.ST_SENTENCE.format(
@@ -502,13 +551,16 @@ def render_strategy(s: dict, m: dict) -> None:
 
 
 # ---------- 7. Step 4: purchase decisions ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _save(m: dict) -> None:
     """Form handler: check, fill in the close if no price was given, save, report."""
+    # Values from the form fields, checked together.
     day = st.session_state.get("crt_proc_f_date")
     qty = st.session_state.get("crt_proc_f_qty")
     price = st.session_state.get("crt_proc_f_price")
     note = (st.session_state.get("crt_proc_f_note") or "").strip()
     errors = pl.validate_purchase(day, qty, price, note, date.today())
+    # No price given: take the close of that day from the database.
     used_close = None
     if not errors and price is None:
         found = queries.close_on(day)
@@ -519,6 +571,7 @@ def _save(m: dict) -> None:
     if errors:
         st.session_state["crt_proc_errors"] = errors
         return
+    # Save, then prepare the toast with what was stored.
     db.add_purchase(day.isoformat(), float(qty), float(price), note)
     msg = txt.SAVED.format(q=fmt.fmt_int(qty), p=fmt.fmt_int(price), day=fmt.fmt_day(day))
     if used_close:
@@ -531,8 +584,10 @@ def _save(m: dict) -> None:
     st.session_state["crt_proc_f_note"] = ""
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def render_form(m: dict) -> None:
     """Form for a new purchase; st.form sends all fields at once, so typing causes no reruns."""
+    # Form in one row: date, quantity, price, note, save.
     default_day = m["price_day"]
     with st.form(FORM_KEY, clear_on_submit=False, border=False):
         with st.container(horizontal=True, gap="small", vertical_alignment="bottom",
@@ -548,6 +603,7 @@ def render_form(m: dict) -> None:
                           key="crt_proc_f_note")
             st.form_submit_button(txt.F_SAVE, type="primary", on_click=_save, args=(m,))
         st.html(f'<p class="crt-source">{escape(txt.F_HELP.format(day=fmt.fmt_day(default_day), close=fmt.fmt_int(m["price"])))}</p>')
+    # Errors and the toast of the last save.
     for e in st.session_state.pop("crt_proc_errors", []):
         st.error(e, icon=":material/error:")
     saved = st.session_state.pop("crt_proc_saved", None)
@@ -555,12 +611,14 @@ def render_form(m: dict) -> None:
         st.toast(saved, icon=":material/check:")
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _buys_figure(prices: pd.DataFrame, summary: dict | None, highlight: list, cur: str,
                  first_buy: pd.Timestamp | None) -> go.Figure:
     """Price line with the saved purchases as diamonds (size by quantity) and their average.
 
     Shows at least the last year, or from 3 months before the first purchase.
     """
+    # Price of the last year (or since the first purchase), with today's close labelled.
     end = prices["date"].max()
     start = min(end - pd.DateOffset(years=1),
                 (first_buy - pd.DateOffset(months=3)) if first_buy is not None else end)
@@ -573,6 +631,7 @@ def _buys_figure(prices: pd.DataFrame, summary: dict | None, highlight: list, cu
                              text=[f"Today {fmt.fmt_int(last['close'])}"],
                              textposition="top left", hoverinfo="skip",
                              marker={"color": P["vinho"], "size": 7}))
+    # Purchases as points sized by quantity, plus their average price as a line.
     if summary is not None:
         rows = summary["rows"]
         qmax = rows["quantity_t"].max()
@@ -593,16 +652,19 @@ def _buys_figure(prices: pd.DataFrame, summary: dict | None, highlight: list, cu
                            yanchor="bottom", showarrow=False, bgcolor=P["white"],
                            text=f"{txt.CHART_AVG} {fmt.fmt_int(summary['average'])}",
                            font={"color": C["second"], "size": 11})
+    # Shared style.
     charts.base_layout(fig, y_title=f"{cur}/t", height=320, hovermode="closest")
     fig.update_yaxes(rangemode="tozero")
     return fig
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _confirm_delete(ids: list[int]) -> None:
     """Ask before deleting the selected purchases (modal dialog)."""
     @st.dialog("Delete purchases")
     def dialog() -> None:
         """Body of the dialog; defined inside so it can use ids."""
+        # Ask once; on "Delete" remove all selected purchases and refresh.
         n = len(ids)
         st.write(txt.DELETE_ASK.format(n=n, purchases=_plural(n, "purchase")))
         with st.container(horizontal=True):
@@ -617,9 +679,11 @@ def _confirm_delete(ids: list[int]) -> None:
     dialog()
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 @ui.safe_section
 def render_record(s: dict, m: dict) -> None:
     """Step 4: record, show and delete own purchase decisions, stored in SQLite (R4-S5, R2-S4)."""
+    # Entry form first.
     ui.anchor("crt-proc-record")
     with ui.section(txt.REC_TITLE, txt.REC_TEXT, "proc-record"):
         with st.container(key="crt-proc-form"):
@@ -629,17 +693,20 @@ def render_record(s: dict, m: dict) -> None:
         if rate is None:
             ui.empty_state(txt.NO_FX)
             return
+        # Purchases with cost and difference to today, in the chosen currency.
         buys = queries.purchases()  # not cached: a saved decision shows at once
         fx = queries.fx_chf_per_usd()
         table = pl.purchase_table(buys, fx, m["price"], m["fx"] or np.nan, cur)
         picked = st.session_state.get(TABLE_KEY)
         rows_sel = list(picked["selection"]["rows"]) if picked else []
         prices = queries.price(currency=cur)
+        # No purchases yet: only the price chart.
         if buys.empty:
             st.html(f'<p class="crt-explain">{escape(txt.NONE_YET)}</p>')
             charts.show(_buys_figure(prices, None, [], cur, None), "crt-proc-chart-buys")
             ui.source_line(["yahoo_ccf"])
             return
+        # Summary sentence, chart with the purchases (selected ones highlighted).
         totals = pl.purchase_totals(table)
         diff = totals["paid_vs_today"]
         st.html('<p class="crt-explain">' + escape(txt.SUMMARY.format(
@@ -654,6 +721,7 @@ def render_record(s: dict, m: dict) -> None:
             summary["rows"]["note"] = summary["rows"]["note"].fillna("")
         first = pd.to_datetime(buys["purchase_date"]).min()
         charts.show(_buys_figure(prices, summary, rows_sel, cur, first), "crt-proc-chart-buys")
+        # Table with the market situation of each purchase day.
         context = pl.market_context(table["date"], queries.price(), queries.weather("CIV", "rain"),
                                     queries.enso())
         view = pd.DataFrame({
@@ -673,6 +741,7 @@ def render_record(s: dict, m: dict) -> None:
                 "Market that day": st.column_config.TextColumn(width="large"),
                 "Note": st.column_config.TextColumn(width="medium"),
             })
+        # Total, delete button for the selected rows and sources.
         st.html(f'<p class="crt-total">{escape(txt.TOTAL.format(
             t=fmt.fmt_int(totals["tonnes"]), avg=fmt.fmt_int(totals["average_usd"]),
             cost=_money(totals["cost"], cur), diff=_money(diff, cur, signed=True)))}</p>')
@@ -684,19 +753,23 @@ def render_record(s: dict, m: dict) -> None:
 
 
 # ---------- 8. Foot ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def render_foot() -> None:
     """Limit of the page and a link to the Data page (R1-S2)."""
     ui.limit_note(txt.FOOT_LIMIT)
     st.page_link(txt.DATA_PAGE, label=txt.DATA_LINK, icon=":material/arrow_forward:")
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def main() -> None:
     """Build the page in mockup order."""
+    # Head; without price data the page stops here.
     render_head()
     m = _market()
     if m is None:
         ui.empty_state(txt.NO_DATA)
         return
+    # Settings, then the sections in page order.
     s = render_settings()
     render_kpis(s, m)
     render_model_hint(s, m)
@@ -706,4 +779,5 @@ def main() -> None:
     render_foot()
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 main()

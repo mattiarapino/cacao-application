@@ -27,6 +27,7 @@ SEASON_CENTRE_MONTH = {
 EL_NINO, LA_NINA = 0.5, -0.5
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_noaa.py
 def parse(text: str) -> pd.DataFrame:
     """Turn the RONI text file into rows for the table enso.
 
@@ -36,10 +37,12 @@ def parse(text: str) -> pd.DataFrame:
     Returns:
         DataFrame with month (YYYY-MM-01), season, roni.
     """
+    # Whitespace-separated file: season, year, ..., RONI value in the last column.
     raw = pd.read_csv(io.StringIO(text), sep=r"\s+")
     season = raw.iloc[:, 0].astype(str).str.upper()
     year = pd.to_numeric(raw.iloc[:, 1], errors="coerce")
     value = pd.to_numeric(raw.iloc[:, -1], errors="coerce")
+    # Each 3-month season is stored on its centre month (e.g. DJF -> January).
     month = season.map(SEASON_CENTRE_MONTH)
     df = pd.DataFrame({"year": year, "month_no": month, "season": season, "roni": value}).dropna()
     df = df[df["roni"].abs() < 10]  # -99.9 and similar mark missing values
@@ -47,11 +50,13 @@ def parse(text: str) -> pd.DataFrame:
     return df[["month", "season", "roni"]].drop_duplicates("month", keep="last").reset_index(drop=True)
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_noaa.py
 def fetch() -> pd.DataFrame:
     """Download the complete RONI file (it is small, so it is always loaded in full)."""
     return parse(http.get(RONI_URL).text)
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_noaa.py
 def phase(roni: float) -> str:
     """Name of the ENSO phase for a RONI value: 'El Niño', 'La Niña' or 'Neutral'."""
     if roni >= EL_NINO:

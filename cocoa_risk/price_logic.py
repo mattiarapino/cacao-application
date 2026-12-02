@@ -24,6 +24,7 @@ MIN_EVENT_GAP_DAYS: int = 3  # two events closer than this are shown as one
 
 
 # ---------- Key figures ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_price_logic.py + test_app.py
 def period_stats(df: pd.DataFrame) -> dict | None:
     """Key figures of the chosen period (R3-S7).
 
@@ -36,6 +37,7 @@ def period_stats(df: pd.DataFrame) -> dict | None:
     """
     if df.empty:
         return None
+    # First and last close of the period, plus its highest and lowest close.
     s = df.set_index("date")["close"]
     first, last = float(s.iloc[0]), float(s.iloc[-1])
     return {
@@ -47,12 +49,14 @@ def period_stats(df: pd.DataFrame) -> dict | None:
     }
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_price_logic.py + test_app.py
 def daily_change_pct(df: pd.DataFrame) -> pd.Series:
     """Change of each close against the trading day before, in % (for the chart's hover)."""
     return df["close"].pct_change() * 100
 
 
 # ---------- Events on the price chart ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_price_logic.py + test_app.py
 @dataclass(frozen=True)
 class Event:
     """One numbered mark on the price chart.
@@ -74,6 +78,7 @@ class Event:
     source_key: str | None = None
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_price_logic.py + test_app.py
 def events(df: pd.DataFrame, fixed: list[dict], high_text: str, low_text: str) -> list[Event]:
     """Marks for the chart: highest and lowest close of the period plus fixed events in it.
 
@@ -110,6 +115,7 @@ def events(df: pd.DataFrame, fixed: list[dict], high_text: str, low_text: str) -
 
 
 # ---------- Purchases (R4-S5) ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_price_logic.py + test_app.py
 def purchase_summary(buys: pd.DataFrame, fx: pd.Series, last_close: float, currency: str,
                      start: date | None, end: date) -> dict | None:
     """Purchases in the period, their quantity-weighted average price and today's price against it.
@@ -130,12 +136,14 @@ def purchase_summary(buys: pd.DataFrame, fx: pd.Series, last_close: float, curre
     """
     if buys.empty:
         return None
+    # Keep only the purchases inside the chosen period, oldest first.
     b = buys.copy()
     b["date"] = pd.to_datetime(b["purchase_date"])
     lo = pd.Timestamp(start) if start is not None else b["date"].min()
     b = b[(b["date"] >= lo) & (b["date"] <= pd.Timestamp(end))].sort_values("date")
     if b.empty:
         return None
+    # Prices are stored in USD/t; convert to CHF only if asked.
     b["price"] = b["price_usd_t"].astype(float)
     if currency == "CHF":
         rates = fx.dropna().sort_index()
@@ -147,6 +155,7 @@ def purchase_summary(buys: pd.DataFrame, fx: pd.Series, last_close: float, curre
         b = b.dropna(subset=["price"])
         if b.empty:
             return None
+    # Weighted average price (by tonnes) against today's close.
     tonnes = float(b["quantity_t"].sum())
     average = float((b["price"] * b["quantity_t"]).sum() / tonnes)
     return {
@@ -158,6 +167,7 @@ def purchase_summary(buys: pd.DataFrame, fx: pd.Series, last_close: float, curre
 
 
 # ---------- Volatility ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_price_logic.py + test_app.py
 def volatility(df: pd.DataFrame, window: int = 30, exclude_rolls: bool = True) -> pd.Series:
     """Volatility over the last `window` trading days as a yearly rate in %.
 
@@ -176,20 +186,24 @@ def volatility(df: pd.DataFrame, window: int = 30, exclude_rolls: bool = True) -
     """
     if len(df) < 2:
         return pd.Series(dtype=float, name="volatility")
+    # Daily log returns; roll days are left out because their jump is technical.
     s = df.set_index("date")
     returns = np.log(s["close"] / s["close"].shift(1)).iloc[1:]
     if exclude_rolls and "is_roll_jump" in s:
         returns = returns[s["is_roll_jump"].iloc[1:] != 1]
+    # Standard deviation over the window, scaled to a yearly rate in %.
     vol = returns.rolling(window).std() * np.sqrt(TRADING_DAYS_PER_YEAR) * 100
     return vol.dropna().rename("volatility")
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_price_logic.py + test_app.py
 def volatility_median(vol_all: pd.Series) -> float | None:
     """Median of the whole volatility history: a fixed yardstick, independent of the period."""
     return float(vol_all.median()) if not vol_all.empty else None
 
 
 # ---------- Month by month ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_price_logic.py + test_app.py
 def heatmap_years(start: date | None, end: date, first_data_year: int, min_years: int = 5
                   ) -> tuple[int, int]:
     """Years shown in the heatmap: those of the period, but at least `min_years`.
@@ -208,6 +222,7 @@ def heatmap_years(start: date | None, end: date, first_data_year: int, min_years
     return max(first_year, first_data_year), last_year
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_price_logic.py + test_app.py
 def monthly_table(df_all: pd.DataFrame, first_year: int, last_year: int,
                   view: str = "change") -> dict:
     """Year x month table of monthly mean prices or their change against the month before.
@@ -253,6 +268,7 @@ def monthly_table(df_all: pd.DataFrame, first_year: int, last_year: int,
 
 
 # ---------- Cross-check with the IMF price (R2-S3) ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_price_logic.py + test_app.py
 def crosscheck_period(xc_all: pd.DataFrame, start: date | None, end: date,
                       min_months: int = 12) -> pd.DataFrame:
     """Months of the cross-check that belong to the period, but always at least `min_months`.
@@ -272,15 +288,18 @@ def crosscheck_period(xc_all: pd.DataFrame, start: date | None, end: date,
     """
     if xc_all.empty:
         return xc_all
+    # Months of the period, never after its end.
     upto = xc_all[xc_all["month"] <= pd.Timestamp(end)]
     lo = (pd.Timestamp(start).to_period("M").to_timestamp() if start is not None
           else upto["month"].min())
     rows = upto[upto["month"] >= lo]
+    # Short periods still show at least min_months months.
     if len(rows) < min_months:
         rows = upto.tail(min_months)
     return rows.reset_index(drop=True)
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_price_logic.py + test_app.py
 def crosscheck_in_currency(xc: pd.DataFrame, fx: pd.Series, currency: str) -> pd.DataFrame:
     """Both monthly prices in the chosen currency; the difference in % stays the same.
 
@@ -295,6 +314,7 @@ def crosscheck_in_currency(xc: pd.DataFrame, fx: pd.Series, currency: str) -> pd
     return out.drop(columns="fx").reset_index(drop=True)
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_price_logic.py + test_app.py
 def crosscheck_stats(xc_all: pd.DataFrame, xc_period: pd.DataFrame, since: int = 2015,
                      band: float = 10.0) -> dict | None:
     """Key figures of the cross-check.
@@ -313,6 +333,7 @@ def crosscheck_stats(xc_all: pd.DataFrame, xc_period: pd.DataFrame, since: int =
     """
     if xc_all.empty:
         return None
+    # Mean absolute difference and share of months within the band since `since`.
     recent = xc_all[xc_all["month"].dt.year >= since]
     out: dict = {
         "mean_abs": float(recent["diff_pct"].abs().mean()) if not recent.empty else None,
@@ -320,18 +341,22 @@ def crosscheck_stats(xc_all: pd.DataFrame, xc_period: pd.DataFrame, since: int =
         "within_band": int((recent["diff_pct"].abs() <= band).sum()),
         "largest": None, "largest_month": None,
     }
+    # Largest difference inside the shown period.
     if not xc_period.empty:
         i = xc_period["diff_pct"].abs().idxmax()
         out["largest"] = float(xc_period.loc[i, "diff_pct"])
         out["largest_month"] = xc_period.loc[i, "month"].date()
+    # Newest month for the "latest" figure.
     last = xc_all.iloc[-1]
     out["latest"], out["latest_month"] = float(last["diff_pct"]), last["month"].date()
     return out
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_price_logic.py + test_app.py
 def crosscheck_csv(xc: pd.DataFrame, currency: str) -> bytes:
     """The shown cross-check months as CSV with units in the column names (R4-S6)."""
     unit = f"{currency}/t"
+    # Column names carry their units; values rounded for the download.
     out = pd.DataFrame({
         "Month": xc["month"].dt.strftime("%Y-%m"),
         f"CC=F [{unit}]": xc["ccf_mean"].round(1),

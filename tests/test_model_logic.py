@@ -14,6 +14,7 @@ from cocoa_risk import config
 from cocoa_risk import model_logic as ml
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def _inputs(years: int = 8, seed: int = 0) -> ml.Inputs:
     """Random but realistic data: price with changing volatility, rain, RONI, CFTC, FX, GSCPI."""
     rng = np.random.default_rng(seed)
@@ -34,7 +35,9 @@ def _inputs(years: int = 8, seed: int = 0) -> ml.Inputs:
                      gscpi=pd.Series(rng.normal(0, 1, len(months)), index=months))
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def test_published_respects_the_lag() -> None:
+    """Published respects the lag."""
     idx = pd.date_range("2024-01-01", "2024-01-20", freq="D")
     s = pd.Series([1.0, 2.0], index=pd.to_datetime(["2024-01-02", "2024-01-09"]))
     out = ml.published(s, idx, lag_days=4)
@@ -43,7 +46,9 @@ def test_published_respects_the_lag() -> None:
     assert out.loc["2024-01-13"] == 2.0
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def test_monthly_values_wait_for_their_release() -> None:
+    """Monthly values wait for their release."""
     idx = pd.date_range("2024-01-01", "2024-04-30", freq="D")
     roni = pd.Series([0.5], index=pd.to_datetime(["2024-01-01"]))  # season DJF, centre January
     out = ml.published(roni, idx, ml.PUBLICATION_LAG_DAYS["roni"], lag_months=2)
@@ -51,6 +56,7 @@ def test_monthly_values_wait_for_their_release() -> None:
     assert out.loc["2024-03-11"] == 0.5
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def test_features_do_not_change_when_the_future_changes() -> None:
     """Look-ahead check: changing data after a day must not change that day's features."""
     inp = _inputs()
@@ -63,7 +69,9 @@ def test_features_do_not_change_when_the_future_changes() -> None:
     pd.testing.assert_frame_equal(X.loc[:cut], X2.loc[:cut])
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def test_target_is_the_future_volatility() -> None:
+    """Target is the future volatility."""
     X, y = ml.build_features(_inputs())
     assert y.iloc[-ml.HORIZON:].isna().all()           # still unknown at the end
     assert y.dropna().gt(0).all()
@@ -71,7 +79,9 @@ def test_target_is_the_future_volatility() -> None:
     assert X.index[0] >= pd.Timestamp(ml.TRAIN_START)
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def test_walk_forward_trains_only_on_the_past() -> None:
+    """Walk forward trains only on the past."""
     X, y = ml.build_features(_inputs())
     pred, imp = ml.walk_forward(X, y, first_year=2013)
     assert pred.index.min().year == 2013
@@ -80,14 +90,18 @@ def test_walk_forward_trains_only_on_the_past() -> None:
     assert (imp >= 0).all()
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def test_results_are_reproducible() -> None:
+    """Two runs of the model with the same seed give the same forecast."""
     X, y = ml.build_features(_inputs())
     a, _ = ml.walk_forward(X, y, first_year=2015, importance=False)
     b, _ = ml.walk_forward(X, y, first_year=2015, importance=False)
     pd.testing.assert_frame_equal(a, b)
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def test_metrics_and_levels() -> None:
+    """Error measures and risk levels are calculated as documented."""
     pred = pd.DataFrame({"actual": [0.2, 0.4], "rf": [0.2, 0.3], "linear": [0.1, 0.4],
                          "naive20": [0.3, 0.3], "naive60": [0.2, 0.4]})
     m = ml.metrics(pred)
@@ -99,13 +113,16 @@ def test_metrics_and_levels() -> None:
     assert ml.swing_from_vol(0.4) == pytest.approx(0.4 * np.sqrt(20 / 252) * 100)
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def test_roll_jumps_are_removed_from_returns() -> None:
+    """Roll jumps are removed from returns."""
     p = pd.DataFrame({"date": pd.bdate_range("2024-01-01", periods=3),
                       "close": [100.0, 150.0, 150.0], "is_roll_jump": [0, 1, 0]})
     lp, ret = ml.adjusted_log_price(p)
     assert ret.iloc[1] == 0 and lp.iloc[-1] == 0
 
 
+# GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 @pytest.mark.skipif(not (config.BASE_DIR / "data" / "cocoa.db").exists(), reason="no database")
 def test_model_on_real_data_beats_the_naive_rule() -> None:
     """The model on the shipped database: valid forecast, honest test, all sources used."""

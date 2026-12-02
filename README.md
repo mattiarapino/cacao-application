@@ -43,11 +43,17 @@ across pages) and `references.py` (one APA 7 list for the whole app).
 
 - Every Python file starts with a module docstring: what the file does, where it sits
   in the data flow above and which user stories it covers (IDs like `R3-S9` refer to
-  `User Stories Cocoa Price Risk Tool.md`; decisions like `P1` or `D4` to the technical plans).
+  [`docs/user_stories.md`](docs/user_stories.md), which also maps each story to its page
+  and files; decisions like `P1` or `D4` to the technical plans).
 - Every function and class has a docstring (Google style: `Args:` / `Returns:` where
   they are not obvious from the signature). Units are written out (USD/t, %, trading days).
-- Inline comments explain *why*, not *what*: contract roll jumps, publication lags,
-  walk-forward gaps, caching, Streamlit workarounds (e.g. `st.html` stripping inline SVG).
+- Every logical code block inside a function starts with a short comment that says what
+  the block does, so the code can be followed by reading the comments alone. Inline
+  comments explain *why*: contract roll jumps, publication lags, walk-forward gaps,
+  caching, Streamlit workarounds (e.g. `st.html` stripping inline SVG).
+- Every function, class and text/constant section carries a `# GenAI:` line directly
+  above it that documents the use of generative AI for exactly that block (see
+  [Use of AI](#use-of-ai)).
 - Long view files are split into numbered sections (`# ---------- 3. Key figures ----------`)
   in the same order as the page.
 
@@ -138,7 +144,7 @@ month). Every input only enters on the day it was published, so the model never
 sees the future. A yearly walk-forward test (train on all years before, test on the
 next one, from 2015) compares it with a linear model and two simple rules; the
 results, drivers and today's forecast are recomputed after every data update.
-Plain-language explanation: [`docs/model.md`](docs/model.md).
+Model description: [`docs/model.md`](docs/model.md).
 
 ## Folder structure
 
@@ -211,7 +217,7 @@ Cacao Application/
 │   ├── test_*_logic.py # calculations of each page and the ML model
 │   ├── test_foundation.py, test_consistency.py  # shared building blocks, same facts and colours everywhere
 │   └── test_e2e.py     # click test in a real browser (Playwright, test database via CRT_DB_PATH)
-├── docs/               # AI log, changelog, contribution matrix, data sources, model explanation
+├── docs/               # AI log, changelog, contribution matrix, data sources, model, user stories
 ├── requirements.txt    # pinned packages the app needs (also used by Streamlit Cloud)
 ├── requirements-dev.txt # requirements.txt + pytest and playwright for the tests
 └── .gitignore          # files that never belong in the submission (.venv, caches)
@@ -220,7 +226,18 @@ Cacao Application/
 ## Use of AI
 
 Large parts of the code were written with the help of generative AI (Claude by
-Anthropic), as allowed by the course rules. Every Python file that contains
-AI-assisted code says so in its module docstring, and every AI-assisted step is
-listed in [`docs/ai_log.md`](docs/ai_log.md) together with what the team checked.
+Anthropic), as allowed by the course rules. The use of AI is documented on three levels:
+
+1. **Per code block:** a `# GenAI:` line directly above every function, class and
+   text/constant section says how AI was used for that block and how the team checked it:
+   - `generated (Claude) from team spec` – Claude wrote the code from the team's
+     requirements, design decisions and data choices; the team reviewed it.
+   - `texts drafted with Claude …; wording reviewed and edited by the team` – user-facing
+     texts that the team rewrote where needed (e.g. after the team feedback round).
+   - `assisted` – code written or reworked by the team, with Claude only helping
+     (explaining, debugging, small fixes).
+   - `tested in …` / `checked …` – the test file(s) or manual check that verify the block.
+2. **Per file:** the module docstring says that the file contains AI-generated code.
+3. **Per step:** [`docs/ai_log.md`](docs/ai_log.md) lists every AI-assisted step with
+   date, file, function, purpose and what the team checked.
 Requirements and design decisions came from the team, which reviewed every step.

@@ -30,18 +30,21 @@ P = config.PALETTE
 PAGE = "model"
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _pct(value: float) -> str:
     """Swing in %, e.g. "±11.3 %"."""
     return f"±{value:.1f} %"
 
 
 # ---------- Head and settings ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def render_head() -> None:
     """Kicker, title, one sentence and the row of 4 steps (R1)."""
     ui.page_head(txt.KICKER, txt.TITLE, txt.INTRO)
     ui.step_row(txt.STEPS)
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def render_settings(last_day: date) -> dict:
     """Period of the history chart and currency (both shared with the other pages)."""
     with ui.settings_bar(PAGE):
@@ -54,8 +57,10 @@ def render_settings(last_day: date) -> dict:
 
 
 # ---------- 2. Today ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _zone_figure(r: dict, history_max: float) -> go.Figure:
     """Bar with the three risk zones and today's forecast as a line."""
+    # Three coloured zones (low, medium, high) from the thirds of all past swings.
     lo, hi = r["level_bounds"]
     top = max(history_max, r["swing"] * 1.15)
     fig = go.Figure()
@@ -65,10 +70,12 @@ def _zone_figure(r: dict, history_max: float) -> go.Figure:
                       layer="below")
         fig.add_annotation(x=(x0 + x1) / 2, y=0.5, text=name, showarrow=False,
                            font={"color": P["white"] if name == "High" else P["vinho"], "size": 12})
+    # Today's forecast as a vertical line with its value on top.
     fig.add_shape(type="line", x0=r["swing"], x1=r["swing"], y0=-0.25, y1=1.25,
                   line={"color": C["main"], "width": 3})
     fig.add_annotation(x=r["swing"], y=1.25, yanchor="bottom", showarrow=False,
                        text=f"<b>Today {_pct(r['swing'])}</b>", font={"color": C["main"]})
+    # Shared style; no y axis, x axis in %.
     charts.base_layout(fig, y_format="", height=130, hovermode=False)
     fig.update_xaxes(range=[0, top], ticksuffix=" %", title=None)
     fig.update_yaxes(visible=False, range=[-0.3, 1.8])
@@ -76,6 +83,7 @@ def _zone_figure(r: dict, history_max: float) -> go.Figure:
     return fig
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 @ui.safe_section
 def render_today(r: dict, s: dict) -> None:
     """Today's forecast as key figures, a price range and the risk zone bar (R5-S8).
@@ -110,11 +118,13 @@ def render_today(r: dict, s: dict) -> None:
 
 
 # ---------- 1. How it works ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 @ui.safe_section
 def render_how(r: dict) -> None:
     """Three cards that explain the model in plain words, filled with live numbers (R5-S1, R5-S2)."""
     ui.anchor("crt-model-how")
     ui.section_title(txt.HOW_TITLE, txt.HOW_TEXT)
+    # Numbers for the three explanation cards.
     values = {"first": r["first_row"].year, "n": len(ml.FEATURES), "trees": ml.N_TREES,
               "swing": _pct(r["swing"])}
     cards = "".join(
@@ -126,6 +136,7 @@ def render_how(r: dict) -> None:
 
 
 # ---------- 6. Model details ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 @ui.safe_section
 def render_details(r: dict) -> None:
     """Technical fact sheet of the model plus a button that retrains it (R5-S7)."""
@@ -133,6 +144,7 @@ def render_details(r: dict) -> None:
 
     ui.anchor("crt-model-details")
     with ui.section(txt.DETAILS_TITLE, txt.DETAILS_TEXT, "model-details"):
+        # Technical fact sheet: training time, library version, settings.
         at = r["trained_at"].tz_convert(config.LOCAL_TZ)
         values = {"sklearn": sklearn.__version__, "trees": ml.N_TREES, "leaf": ml.MIN_LEAF,
                   "seed": ml.SEED, "h": ml.HORIZON, "n": len(ml.FEATURES),
@@ -143,6 +155,7 @@ def render_details(r: dict) -> None:
         rows = "".join(f"<tr><td>{escape(k)}</td><td>{escape(v.format(**values))}</td></tr>"
                        for k, v in txt.DETAILS_ROWS)
         st.html(f'<table class="crt-table"><tbody>{rows}</tbody></table>')
+        # Retrain: empty the cached model and run the page again.
         if st.button(txt.RETRAIN, icon=":material/model_training:", key="crt_model_retrain"):
             queries.model_results.clear()
             st.session_state["crt_model_retrained"] = True
@@ -152,12 +165,15 @@ def render_details(r: dict) -> None:
 
 
 # ---------- 3. History ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _history_figure(prices: pd.DataFrame, pred: pd.DataFrame, cur: str) -> go.Figure:
     """Price on top; below, actual swing vs. forecast vs. the 20-day rule on one time axis."""
+    # Top panel: cocoa price.
     fig = charts.two_panels(230, 230)
     fig.add_trace(go.Scatter(x=prices["date"], y=prices["close"], name=f"Cocoa ({cur}/t)",
                              line={"color": C["main"], "width": 1.5}, showlegend=False,
                              hovertemplate="%{y:,.0f}"), row=1, col=1)
+    # Bottom panel: actual swing, model forecast and the simple rule.
     lines = [("actual", txt.HIST_ACTUAL, C["minor"], "solid", 1.5),
              ("naive20", txt.HIST_NAIVE, C["second"], "dot", 1.2),
              ("rf", txt.HIST_FORECAST, C["main"], "solid", 1.8)]
@@ -165,6 +181,7 @@ def _history_figure(prices: pd.DataFrame, pred: pd.DataFrame, cur: str) -> go.Fi
         fig.add_trace(go.Scatter(x=pred.index, y=ml.swing_from_vol(pred[col]), name=name,
                                  line={"color": color, "dash": dash, "width": width},
                                  hovertemplate="±%{y:.1f} %"), row=2, col=1)
+    # Shared style, legend below, units above each panel.
     charts.base_layout(fig, height=480)
     fig.update_layout(showlegend=True, legend={"orientation": "h", "y": -0.12, "x": 0})
     fig.update_layout(margin={"t": 34})  # room for the unit above the top panel
@@ -176,11 +193,13 @@ def _history_figure(prices: pd.DataFrame, pred: pd.DataFrame, cur: str) -> go.Fi
     return fig
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 @ui.safe_section
 def render_history(r: dict, s: dict) -> None:
     """Walk-forward forecasts against what really happened, in the chosen period (R5-S9)."""
     ui.anchor("crt-model-history")
     with ui.section(txt.HIST_TITLE, txt.HIST_TEXT, "model-history"):
+        # Forecast and price from the start of the chosen period.
         pred = r["pred"]
         start = pd.Timestamp(s["start"]) if s["start"] else pred.index[0]
         pred = pred[pred.index >= start]
@@ -195,8 +214,10 @@ def render_history(r: dict, s: dict) -> None:
 
 
 # ---------- 4. Drivers ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _drivers_figure(imp: pd.Series) -> go.Figure:
     """Horizontal bars of the permutation importance in %, largest on top."""
+    # Horizontal bars, most important input at the top.
     imp = imp.sort_values()
     names = [ml.FEATURES[k][0] for k in imp.index]
     fig = go.Figure(go.Bar(x=imp.to_numpy(), y=names, orientation="h", marker_color=C["main"],
@@ -207,11 +228,13 @@ def _drivers_figure(imp: pd.Series) -> go.Figure:
     return fig
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 @ui.safe_section
 def render_drivers(r: dict) -> None:
     """Which inputs the forecast depends on, and how much of it is the price itself."""
     ui.anchor("crt-model-drivers")
     with ui.section(txt.DRIVERS_TITLE, txt.DRIVERS_TEXT, "model-drivers"):
+        # Share of all price-based inputs, then the bar chart.
         imp = r["importance"]
         price_keys = [k for k, (_, src) in ml.FEATURES.items() if src == "yahoo_ccf"]
         top = float(imp[imp.index.isin(price_keys)].sum())
@@ -222,8 +245,10 @@ def render_drivers(r: dict) -> None:
 
 
 # ---------- 5. Test ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _test_figure(m: pd.DataFrame) -> go.Figure:
     """Average error per method as bars, our forest highlighted."""
+    # Random forest highlighted, the simple rules in the minor colour.
     order = list(ml.MODELS)[::-1]
     colors = [C["main"] if k == "rf" else C["minor"] for k in order]
     fig = go.Figure(go.Bar(x=m.loc[order, "mape"], y=[ml.MODELS[k] for k in order],
@@ -237,16 +262,19 @@ def _test_figure(m: pd.DataFrame) -> go.Figure:
     return fig
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _win(m: pd.DataFrame, key: str) -> str:
     """Share of test days on which a method was closer than the 20-day rule."""
     return "–" if key == "naive20" else f"{m.loc[key, 'win_vs_naive20']:.0f} % of days"
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 @ui.safe_section
 def render_test(r: dict) -> None:
     """Model vs. simple rules on the test years: chart and table of the errors (R5-S3, R5-S5)."""
     ui.anchor("crt-model-test")
     with ui.section(txt.TEST_TITLE, txt.TEST_TEXT, "model-test"):
+        # Summary sentence, bar chart and table of the error measures.
         m = r["metrics"]
         st.html(f'<p class="crt-intro">{escape(txt.TEST_SENTENCE.format(**ml.test_summary(m)))}</p>')
         charts.show(_test_figure(m), key="model-test")
@@ -266,25 +294,30 @@ def render_test(r: dict) -> None:
 
 
 # ---------- Foot ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def render_foot() -> None:
     """Closing note and all sources of the page."""
     ui.section_title(txt.FOOT_TITLE, txt.FOOT_TEXT)
     ui.source_line(txt.SOURCE_KEYS)
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def main() -> None:
     """Build the page; training runs once and is then cached (queries.model_results)."""
+    # Head and settings; without price data there is nothing to forecast.
     render_head()
     last_day = queries.last_price_date()
     if last_day is None:
         ui.empty_state(txt.NO_MODEL)
         return
     s = render_settings(last_day)
+    # Train (or read from the cache) the model once for the whole page.
     with st.spinner(txt.TRAINING):
         r = queries.model_results()
     if not r:
         ui.empty_state(txt.NO_MODEL)
         return
+    # Sections in page order.
     render_how(r)       # first: what the model is, before its answer (Mattia 26.11.)
     render_today(r, s)
     render_history(r, s)
@@ -294,4 +327,5 @@ def main() -> None:
     render_foot()
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 main()

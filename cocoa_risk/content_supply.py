@@ -13,6 +13,7 @@ from cocoa_risk import facts
 PAGE: str = "views/supply.py"
 
 # ---------- Head ----------
+# GenAI: texts drafted with Claude from team spec; wording reviewed and edited by the team
 KICKER: str = "Supply & climate"
 TITLE: str = "Will West Africa deliver the next harvest?"
 INTRO: str = (
@@ -21,6 +22,7 @@ INTRO: str = (
 )
 
 # ---------- Settings ----------
+# GenAI: texts drafted with Claude from team spec; wording reviewed and edited by the team
 COUNTRIES: dict[str, str] = {"CIV": "Côte d'Ivoire", "GHA": "Ghana", "both": "Both"}
 COUNTRY_NAMES: dict[str, str] = {"CIV": "Côte d'Ivoire", "GHA": "Ghana",
                                  "both": "Côte d'Ivoire and Ghana"}
@@ -31,9 +33,10 @@ DEFAULT_PERIOD: str = "1Y"  # used when the shared period (e.g. 1M) is not offer
 NO_WEATHER: str = "There is no weather data yet. Load it with “Update data” on the Data page."
 
 # ---------- Where the cocoa grows ----------
+# GenAI: texts drafted with Claude from team spec; wording reviewed and edited by the team
 GEO_TITLE: str = "Where the cocoa grows"
 GEO_TEXT: str = (
-    f"{facts.SHARE_TEXT.capitalize()} of the world's cocoa comes from two neighbouring "
+    f"In 2022/23, {facts.SHARE_TEXT} of the world's cocoa came from two neighbouring "
     "countries on the Gulf of Guinea. Bad weather there hits the whole market at once."
 )
 FACT_SHARE: str = "Share of world cocoa"
@@ -77,6 +80,7 @@ TABLE_EXTRA: str = (
 )
 
 # ---------- Conditions ----------
+# GenAI: texts drafted with Claude from team spec; wording reviewed and edited by the team
 COND_TITLE: str = "Conditions in the last 30 days"
 COND_TEXT: str = (
     "Latest values for {country}, compared with the same 30 days in the WMO normal period "
@@ -91,6 +95,7 @@ COND_ENSO_NOTE: str = "season {season} {year}, published about one month after t
 COND_EXTRA: str = "ERA5 reanalysis, mean of 3 locations per country."
 
 # ---------- Chart 2 ----------
+# GenAI: texts drafted with Claude from team spec; wording reviewed and edited by the team
 MAIN_TITLE: str = "Price and weather on one time axis"
 MAIN_TEXT: str = "Cocoa price above, {variable} in {country} below, from {start} to {end}."
 LAYER_ENSO: str = "El Niño phases"
@@ -105,6 +110,7 @@ MAIN_EXTRA: str = (
 )
 
 # ---------- Season ----------
+# GenAI: texts drafted with Claude from team spec; wording reviewed and edited by the team
 SEASON_TITLE: dict[str, str] = {"rain": "Rain since 1 January against the normal range",
                                 "temperature": "Temperature this year against the normal range"}
 SEASON_TEXT: dict[str, str] = {
@@ -117,25 +123,28 @@ COMPARE_DEFAULT: int = 2023  # the season of the poor harvest
 SEASON_EXTRA: str = "Daily values since 1991. Normal range = 10th to 90th percentile of 1991–2020."
 
 # ---------- El Niño ----------
+# GenAI: texts drafted with Claude from team spec; wording reviewed and edited by the team
 ENSO_TITLE: str = "El Niño index"
 ENSO_TEXT: str = (
-    "Sea temperatures in the tropical Pacific that shift rain around the world. In November "
+    "Sea temperatures in the tropical Pacific that shift rainfall patterns around the world. In November "
     f"2026, Côte d'Ivoire's national weather agency warned that El Niño could cut the "
     f"{facts.ENSO_WARNING_2026_27.period} cocoa harvest by {facts.ENSO_WARNING_2026_27.text}."
 )
 ENSO_EXTRA: str = "3-month seasons, published about one month after the season ends."
 
 # ---------- Heatmap ----------
+# GenAI: texts drafted with Claude from team spec; wording reviewed and edited by the team
 HEAT_TITLE: dict[str, str] = {"rain": "Rain vs. normal, every month since 2000",
                               "temperature": "Temperature vs. normal, every month since 2000"}
 HEAT_TEXT: str = (
-    "{country}. Each row is one year, always all years since 2000; darker cells are further "
-    "from normal."
+    "{country}. Each row is one year since 2000, regardless of the period you selected; darker "
+    "cells are further from normal."
 )
 HEAT_VALUES: str = "Show values"
 HEAT_EXTRA: str = "Each cell compares one month with the same month in 1991–2020."
 
 # ---------- Limits ----------
+# GenAI: texts drafted with Claude from team spec; wording reviewed and edited by the team
 LIMITS_TITLE: str = "How to read this page"
 LIMITS_TEXT: str = "Weather explains supply, not the daily price. Keep these limits in mind."
 LIMITS: list[tuple[str, str]] = [
@@ -146,7 +155,7 @@ LIMITS: list[tuple[str, str]] = [
      "Rain in the rainy season decides the harvest months later. A dry month today does not "
      "move the price tomorrow."),
     ("Weather is one driver",
-     "Disease, farm-gate prices, smuggling and speculation also shape supply and price. The "
+     "Disease, farmgate prices, smuggling and speculation also shape supply and price. The "
      "page shows data, not a forecast."),
 ]
 DATA_PAGE: str = "views/data.py"

@@ -15,6 +15,7 @@ from cocoa_risk import config
 RATE_LIMIT_WAIT_SECONDS = 61
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_http.py
 def get(url: str, params: dict | None = None, retries: int = 1,
         rate_limit_retries: int = 3) -> requests.Response:
     """Download a URL and return the response, or raise an error.
@@ -37,6 +38,7 @@ def get(url: str, params: dict | None = None, retries: int = 1,
         requests.Timeout: The API did not answer in time.
         requests.HTTPError: The API answered with an error code (4xx/5xx).
     """
+    # Count network failures and "too many requests" answers separately.
     failed, limited = 0, 0
     while True:
         try:
@@ -47,9 +49,11 @@ def get(url: str, params: dict | None = None, retries: int = 1,
             failed += 1
             time.sleep(2)  # short pause before the next try
             continue
+        # HTTP 429: the API wants a pause, then the same request again.
         if response.status_code == 429 and limited < rate_limit_retries:
             limited += 1
             time.sleep(RATE_LIMIT_WAIT_SECONDS)  # the API asks to wait one minute
             continue
+        # Any other HTTP error is raised to the caller.
         response.raise_for_status()
         return response

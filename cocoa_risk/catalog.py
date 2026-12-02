@@ -12,6 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py + test_cftc.py
 @dataclass(frozen=True)
 class Series:
     """Description of one data series.
@@ -47,6 +48,7 @@ class Series:
     publication_lag_days: int = 0
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; checked in test_foundation.py + test_consistency.py
 FRED_URL = "https://fred.stlouisfed.org/series/"
 YAHOO_URL = "https://finance.yahoo.com/quote/"
 
@@ -142,6 +144,7 @@ SERIES_PAGES: dict[str, tuple[str, ...]] = {
 }
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py + test_cftc.py
 def by_provider(provider: str) -> list[Series]:
     """Return all series that a given loader fetches.
 

@@ -39,17 +39,20 @@ PERIOD_LABELS: dict[str, str] = {"ALL": "All", "CUSTOM": "Custom"}
 _STORE_KEYS: dict[str, str] = {"currency": CURRENCY, "period": PERIOD}
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py + test_foundation.py
 def init() -> None:
     """Set the default of each shared setting once per session (called in app.py)."""
     for key, value in DEFAULTS.items():
         st.session_state.setdefault(key, value)
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py + test_foundation.py
 def widget_key(name: str, page: str) -> str:
     """Key of the widget that shows a shared setting on one page, e.g. "crt_price_currency_w"."""
     return f"crt_{page}_{name}_w"
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py + test_foundation.py
 def value_for_page(stored: str | None, options: Sequence[str], default: str) -> str:
     """The value a page shows: the stored one if the page offers it, otherwise the page default.
 
@@ -59,6 +62,7 @@ def value_for_page(stored: str | None, options: Sequence[str], default: str) -> 
     return stored if stored in options else default
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py + test_foundation.py
 def shared_segmented(name: str, options: Sequence[str], page: str, *, label: str,
                      default: str | None = None,
                      format_func: Callable[[str], str] | None = None) -> str:
@@ -75,6 +79,7 @@ def shared_segmented(name: str, options: Sequence[str], page: str, *, label: str
     Returns:
         The selected option (never None: clicking the selected option again keeps it).
     """
+    # The stored value survives page changes; the widget key is new on every page.
     store = _STORE_KEYS[name]
     w_key = widget_key(name, page)
     fallback = default if default is not None else options[0]
@@ -89,16 +94,19 @@ def shared_segmented(name: str, options: Sequence[str], page: str, *, label: str
         else:
             st.session_state[store] = chosen
 
+    # The widget itself; its choice is written back by _write_back.
     st.segmented_control(label, list(options), key=w_key, on_change=_write_back,
                          format_func=format_func or period_label, selection_mode="single")
     return st.session_state[w_key] or current
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py + test_foundation.py
 def period_label(code: str) -> str:
     """Label of a period code for the buttons: "ALL" -> "All", "5Y" -> "5Y"."""
     return PERIOD_LABELS.get(code, code)
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py + test_foundation.py
 def period_range(code: str, last_date: date) -> tuple[date | None, date]:
     """Turn a period code into a start and end date; the end is always the newest date in the data.
 

@@ -13,14 +13,16 @@ from cocoa_risk import facts
 PAGE: str = "views/price.py"
 
 # ---------- Head ----------
+# GenAI: texts drafted with Claude from team spec; wording reviewed and edited by the team
 KICKER: str = "Price"
-TITLE: str = "How the cocoa price moved, and whether the data holds up."
+TITLE: str = "How the cocoa price moved, and whether the data holds up"
 INTRO: str = (
     "Explore the futures price over any period, see what drove the big moves, and check it "
     "against an independent second source."
 )
 
 # ---------- Settings ----------
+# GenAI: texts drafted with Claude from team spec; wording reviewed and edited by the team
 PERIODS: list[str] = ["1M", "6M", "1Y", "5Y", "ALL", "CUSTOM"]
 DEFAULT_PERIOD: str = "5Y"
 CURRENCIES: list[str] = ["USD", "CHF"]
@@ -36,6 +38,7 @@ NO_DATA: str = "No price data for this period. Choose a longer period."
 NO_DATA_AT_ALL: str = "There is no price data yet. Load it with “Update data” on the Data page."
 
 # ---------- Key figures ----------
+# GenAI: texts drafted with Claude from team spec; wording reviewed and edited by the team
 KPI_LAST: str = "Last close"
 KPI_CHANGE: str = "Change over {period}"
 KPI_HIGH: str = "Highest close in period"
@@ -44,19 +47,20 @@ PERIOD_NAMES: dict[str, str] = {"1M": "1 month", "6M": "6 months", "1Y": "1 year
                                 "5Y": "5 years", "ALL": "all data", "CUSTOM": "period"}
 
 # ---------- Chart 1: price ----------
+# GenAI: texts drafted with Claude from team spec; wording reviewed and edited by the team
 PRICE_TITLE: str = "Cocoa price, {start} to {end} ({unit})"
 PRICE_TEXT: str = (
-    "Daily closing price of the ICE cocoa futures contract. Hover for the exact value, "
-    "numbered marks explain the big moves."
+    "Daily closing price of the ICE cocoa futures contract. Hover for the exact values, "
+    "numbered marks show key events."
 )
-ZOOM_HINT: str = "Drag to zoom, double-click to reset"
 PRICE_EXTRA_CHF: str = "CHF prices use the USD/CHF rate of the same day."
 PRICE_EXTRA_BUYS: str = "Purchases: your own entries on the Procurement page."
 ROLL_HOVER: str = "Contract roll. The next contract takes over, part of this jump is technical."
-ROLL_NOTE: str = "Jumps at contract rolls are marked ▲. They are not market moves."
+ROLL_NOTE: str = "Jumps at contract rolls are marked with a dashed vertical line. They are not market moves."
 AVG_LABEL: str = "My average"
 
 # ---------- Events ----------
+# GenAI: texts drafted with Claude from team spec; wording reviewed and edited by the team
 # Computed events (always up to date).
 EVENT_HIGH: str = "Highest close in the chosen period."
 EVENT_LOW: str = "Lowest close in the chosen period."
@@ -92,6 +96,7 @@ EVENTS_SOURCES: str = (
 NO_EVENTS: str = "No marked events in this period."
 
 # ---------- Purchases ----------
+# GenAI: texts drafted with Claude from team spec; wording reviewed and edited by the team
 BUYS_LABEL: str = "Your purchases in this period"
 BUYS_AVG: str = "Average purchase price"
 BUYS_TODAY: str = "Price today"
@@ -104,9 +109,10 @@ PROCUREMENT_PAGE: str = "views/procurement.py"
 PROCUREMENT_LINK: str = "Record a purchase on Procurement"
 
 # ---------- Volatility ----------
+# GenAI: texts drafted with Claude from team spec; wording reviewed and edited by the team
 VOL_TITLE: str = "How much the price moves"
 VOL_TEXT: str = (
-    "Volatility over the last 30 trading days, as a yearly rate. The higher the line, the "
+    "Annualised volatility over the last 30 trading days. The higher the line, the "
     "more a purchase date matters."
 )
 VOL_EXTRA: str = (
@@ -118,13 +124,14 @@ VOL_MEDIAN: str = "Median"
 VOL_NO_DATA: str = "Not enough trading days for a 30-day volatility in this period."
 
 # ---------- Heatmap ----------
+# GenAI: texts drafted with Claude from team spec; wording reviewed and edited by the team
 HEAT_TITLE: str = "Month by month"
 HEAT_TEXT: str = (
     "Change of the monthly mean price against the month before. Dark cells are months when "
     "buying got much more expensive, green cells months when it got cheaper."
 )
 HEAT_VIEWS: dict[str, str] = {"change": "Change vs. month before", "level": "Price level"}
-HEAT_CAPTION: str = "{n} years, {first} to {last}, in {unit}{what}"
+HEAT_CAPTION: str = "Calendar years {first}–{last}, in {unit}{what}"
 HEAT_EXTENDED: str = " (period extended to at least 5 years)"
 HEAT_EXTRA: str = (
     "Calculated from CC=F monthly means of daily closes. Row “Avg” = mean change of that "
@@ -137,10 +144,11 @@ HEAT_LIMIT: str = (
 )
 
 # ---------- Cross-check ----------
+# GenAI: texts drafted with Claude from team spec; wording reviewed and edited by the team
 XC_TITLE: str = "Cross-check with a second source"
 XC_TEXT: str = (
     "The futures price is compared month by month with the IMF cocoa price. Small "
-    "differences mean the data can be trusted."
+    "differences show that the futures data is consistent with an independent source."
 )
 XC_MEAN: str = "Mean difference since {since}"
 XC_MEAN_NOTE: str = "absolute, monthly means · {within} of {months} months within ±10\u00a0%"
@@ -166,5 +174,6 @@ XC_WHY: str = (
 )
 
 # ---------- Bottom ----------
+# GenAI: texts drafted with Claude from team spec; wording reviewed and edited by the team
 DATA_PAGE: str = "views/data.py"
 DATA_LINK: str = "All sources and limits"

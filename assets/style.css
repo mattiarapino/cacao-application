@@ -285,7 +285,7 @@ body:has([data-testid="stSidebar"][data-collapsed="true"]) .crt-header__bar {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1rem;
-    margin-top: 1rem;
+    margin-top: 2.5rem;  /* same 40 px rhythm as between the later sections */
 }
 
 .crt-trio__card {
@@ -764,15 +764,16 @@ body:has([data-testid="stSidebar"][data-collapsed="true"]) .crt-header__bar {
     }
 }
 
-/* ---------- Large screens: everything grows with the window ----------
+/* ---------- Large screens: text grows a little, then stops ----------
  * The mockup was designed for a laptop window of about 1,440 px. All sizes in
  * this file are in rem, and Streamlit uses rem too. From 1,500 px on, the base
- * size (1 rem) grows with the window width, so text, boxes and the picture keep
- * the proportions of the mockup on big screens (Mattia, 25.11.2026).
+ * size (1 rem) grows with the window width, but only up to 18 px: the Plotly
+ * charts have fixed pixel sizes, so unlimited growth made them look tiny next to
+ * the text on 1,920-2,560 px screens (team feedback, 02.12.2026).
  */
 @media (min-width: 1500px) {
     html {
-        font-size: 1.1vw !important;
+        font-size: clamp(16px, 1.1vw, 18px) !important;
     }
     /* Only the open sidebar gets the scaled width; a closed sidebar keeps
        Streamlit's own collapsed state, so the page uses the whole width. */

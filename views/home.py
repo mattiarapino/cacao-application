@@ -22,7 +22,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from cocoa_risk import config, content, queries
+from cocoa_risk import charts, config, content, queries
 from cocoa_risk import home_logic as hl
 
 COLORS = config.PALETTE
@@ -32,17 +32,20 @@ PICK_KEY = "crt-qty-pick"    # quick-pick buttons 1,000 / 10,000 / 50,000
 
 
 # ---------- Helpers ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _img(file: str, alt: str, css_class: str = "") -> str:
     """An SVG file from assets/img as <img> tag (st.html removes inline <svg>)."""
     data = base64.b64encode((IMG_DIR / file).read_bytes()).decode("ascii")
     return f'<img class="{css_class}" alt="{escape(alt)}" src="data:image/svg+xml;base64,{data}">'
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _page_exists(page: str) -> bool:
     """True if the page file is registered in the navigation (config.NAV_ITEMS)."""
     return any(item["file"] == page for item in config.NAV_ITEMS)
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _page_link(page: str, label: str) -> None:
     """Link to another page, or a quiet "page coming soon" note while it does not exist yet."""
     if _page_exists(page):
@@ -52,14 +55,17 @@ def _page_link(page: str, label: str) -> None:
 
 
 # ---------- 1. Title area ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def render_hero() -> None:
     """Title, core sentence, cocoa pod picture and the three cards problem / offer / users (R1-S1)."""
+    # Three cards (problem, offer, audience) from content.TRIO.
     cards = "".join(
         f'<div class="crt-trio__card"><div class="crt-trio__head">'
         f'<span>{escape(card["label"])}</span><span class="crt-trio__num">0{i}</span></div>'
         f'<h3>{escape(card["title"])}</h3><p>{card["text"]}</p></div>'
         for i, card in enumerate(content.TRIO, start=1)
     )
+    # Title, intro text and cocoa pod drawing, with the cards underneath.
     st.html(
         f"""
         <section class="crt-hero">
@@ -78,8 +84,10 @@ def render_hero() -> None:
 
 
 # ---------- 2. Price since 2000 ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _price_figure(prices: pd.DataFrame, timing: dict | None) -> go.Figure:
     """Daily closes since 2000 as a plain line, plus the two months of the timing example."""
+    # Daily close since 2000 as one line.
     fig = go.Figure(go.Scatter(
         x=prices["date"], y=prices["close"], mode="lines", name="Daily close",
         line={"color": COLORS["vinho"], "width": 1.6},
@@ -103,23 +111,27 @@ def _price_figure(prices: pd.DataFrame, timing: dict | None) -> go.Figure:
                                showarrow=True, arrowhead=0, arrowwidth=1, arrowcolor=COLORS["bege"],
                                font={"color": COLORS["vinho"], "size": 13},
                                bgcolor=COLORS["white"], borderpad=2)
+    # Shared look; zoom and pan are off, the y axis starts at 0.
     fig.update_layout(
-        autosize=True, hovermode="x", margin={"l": 8, "r": 8, "t": 8, "b": 8}, showlegend=False,
+        autosize=True, hovermode="closest", dragmode=False, showlegend=False,
+        margin={"l": 8, "r": 8, "t": 8, "b": 8},
         paper_bgcolor=COLORS["white"], plot_bgcolor=COLORS["white"],
         font={"family": '"Source Sans", sans-serif', "color": COLORS["verde"], "size": 13},
         hoverlabel={"bgcolor": COLORS["white"], "bordercolor": COLORS["bege"],
                     "font": {"color": COLORS["vinho"]}},
         xaxis={"showgrid": False, "linecolor": COLORS["bege"], "ticks": "outside",
-               "tickcolor": COLORS["bege"]},
-        yaxis={"gridcolor": COLORS["areia"], "zeroline": False, "tickformat": ",",
+               "tickcolor": COLORS["bege"], "fixedrange": True},
+        yaxis={"gridcolor": COLORS["areia"], "zeroline": False, "tickformat": ",", "fixedrange": True,
                "range": [0, float(prices["close"].max()) * 1.15]},
     )
     return fig
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def render_price_chart(prices: pd.DataFrame, timing: dict | None) -> None:
     """Price history since 2000 with a sentence computed from the data (R1, R3)."""
     with st.container(key="crt-price"):
+        # Title, then a sentence computed from the data (calm years, peak, last close).
         st.html(f'<h2 class="crt-h2">{escape(content.PRICE_TITLE)}</h2>'
                 f'<p class="crt-small">{escape(content.PRICE_SUBTITLE)}</p>')
         story = hl.price_story(prices, content.CALM_FROM, content.CALM_TO)
@@ -134,34 +146,39 @@ def render_price_chart(prices: pd.DataFrame, timing: dict | None) -> None:
                 peak=hl.fmt_int(story["peak"]), peak_date=hl.fmt_day(story["peak_date"]),
                 last=hl.fmt_int(story["last"]), last_date=hl.fmt_day(story["last_date"]),
             )) + "</p>")
+        # The chart itself and its source.
         with st.container(key="crt-chart-box"):
             st.plotly_chart(_price_figure(prices, timing), width="stretch", height="stretch",
                             key="crt-price-chart",
-                            config={"displaylogo": False, "responsive": True,
-                                    "modeBarButtonsToRemove": ["select2d", "lasso2d", "autoScale2d"]})
+                            config=charts.CHART_CONFIG)
         st.html(f'<p class="crt-small">{escape(content.PRICE_SOURCE)}</p>')
 
 
 # ---------- 3. What timing costs ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _pick_changed() -> None:
     """A quick-pick button was pressed: copy its value into the number field."""
     if st.session_state[PICK_KEY] is not None:
         st.session_state[QTY_KEY] = st.session_state[PICK_KEY]
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _qty_changed() -> None:
     """A number was typed: highlight the matching quick pick, or none."""
     qty = st.session_state[QTY_KEY]
     st.session_state[PICK_KEY] = qty if qty in content.QUANTITY_PICKS else None
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _timing_html(t: dict, tonnes: int) -> str:
     """The two bars, the legend and the result sentence of the timing box."""
+    # Labels of the two months and one block per unit of the price factor.
     early, late = hl.month_label(content.TIMING_EARLY), hl.month_label(content.TIMING_LATE)
     widths = hl.block_widths(t["factor"]) if tonnes > 0 else []
     blocks = lambda ws: "".join(  # noqa: E731
         f'<i class="{"crt-base" if i == 0 else ""}" style="width:calc({w:.3f}% - 3px)"></i>'
         for i, w in enumerate(ws))
+    # Result sentence and the HTML of the block chart.
     result = content.TIMING_RESULT.format(
         tonnes=hl.fmt_int(tonnes), early=early, late=late, factor=f"{t['factor']:.1f}",
         extra=hl.fmt_chf_millions(t["extra_chf"]))
@@ -179,12 +196,14 @@ def _timing_html(t: dict, tonnes: int) -> str:
     """
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 @st.fragment
 def render_timing(prices: pd.DataFrame, chf_per_usd: pd.Series) -> None:
     """Same quantity bought in two months, in CHF; the quantity is the user's input (R1, R4).
 
     A fragment: changing the quantity reruns only this box, not the whole page.
     """
+    # Quantity input with quick picks; both start at the default quantity.
     st.session_state.setdefault(QTY_KEY, content.QUANTITY_DEFAULT)
     st.session_state.setdefault(PICK_KEY, content.QUANTITY_DEFAULT)
     with st.container(key="crt-timing"):
@@ -197,6 +216,7 @@ def render_timing(prices: pd.DataFrame, chf_per_usd: pd.Series) -> None:
             st.segmented_control(content.QUANTITY_PICKS_LABEL, content.QUANTITY_PICKS,
                                  format_func=hl.fmt_int, key=PICK_KEY, on_change=_pick_changed,
                                  label_visibility="collapsed")
+        # Cost of the chosen tonnes in both months; no data or 0 t give a short note.
         tonnes = int(st.session_state[QTY_KEY] or 0)
         t = hl.timing_cost(prices, chf_per_usd, tonnes, content.TIMING_EARLY, content.TIMING_LATE)
         if t is None:
@@ -209,6 +229,7 @@ def render_timing(prices: pd.DataFrame, chf_per_usd: pd.Series) -> None:
 
 
 # ---------- 4. Problem and solution ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _solution_link(point: dict[str, str]) -> str:
     """Link to the page of a solution point, or a quiet "page coming soon" note.
 
@@ -222,6 +243,7 @@ def _solution_link(point: dict[str, str]) -> str:
     return f'<span class="crt-soon">{escape(point["link"])}: {content.COMING_SOON}</span>'
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def render_problem_solution(timing: dict | None) -> None:
     """Left: the problem in three numbers with sources. Right: what the app does, with links.
 
@@ -229,6 +251,7 @@ def render_problem_solution(timing: dict | None) -> None:
     row by row, left then right, so each row has the same height on both sides and
     the thin lines between the points line up.
     """
+    # Problem rows: timing example from the data, then the fixed facts.
     problems = []
     if timing is not None:
         text = content.PROBLEM_PRICE_TEXT.format(
@@ -237,6 +260,7 @@ def render_problem_solution(timing: dict | None) -> None:
             usd_late=hl.fmt_int(hl.round_to(timing["usd_late"], 100)))
         problems.append((escape(f"×{timing['factor']:.0f}"), content.PROBLEM_PRICE_LEAD, escape(text)))
     problems += [(escape(f["figure"]), f["lead"], f["text"]) for f in content.PROBLEM_FACTS]
+    # Solution rows from content.SOLUTIONS, each with a link to its page.
     problem_rows = [
         f'<div class="crt-row"><span class="crt-figure">{fig}</span>'
         f'<p><strong>{escape(lead)}</strong> {text}</p></div>' for fig, lead, text in problems]
@@ -249,6 +273,7 @@ def render_problem_solution(timing: dict | None) -> None:
     problem_rows += [""] * (rows - len(problem_rows))
     solution_rows += [""] * (rows - len(solution_rows))
 
+    # Two-column grid: headings, one problem and one solution per row, sources at the foot.
     cells = [
         f'<div class="crt-ps__cell crt-ps__l crt-ps__head"><p class="crt-eyebrow">{escape(content.PROBLEM_LABEL)}</p>'
         f'<h3 class="crt-col-title">{escape(content.PROBLEM_TITLE)}</h3></div>',
@@ -266,6 +291,7 @@ def render_problem_solution(timing: dict | None) -> None:
 
 
 # ---------- 5. The market today ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _metric(key: str, label: str, value: str, note: str, extra: str = "",
             value_class: str = "", page: str = "", link: str = "") -> None:
     """One key-figure card (R3-S7), optionally with a link to its page at the bottom."""
@@ -278,18 +304,22 @@ def _metric(key: str, label: str, value: str, note: str, extra: str = "",
                     f'{escape(link)} →</a>')
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def render_market_today() -> None:
     """Latest price, rain in both growing countries and El Niño, straight from the database (R2, R3-S7)."""
     with st.container(key="crt-market"):
         _market_cards()
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def _market_cards() -> None:
     """Title, intro and the four key-figure cards of "The market today"."""
+    # Title and intro, then four key figures in one row.
     st.html(f'<h2 class="crt-h2">{escape(content.MARKET_TITLE)}</h2>'
             f'<p class="crt-intro" style="margin-top:4px">{escape(content.MARKET_TEXT)}</p>')
     k = queries.kpis()
     cols = st.columns(4, gap="small")
+    # 1. Last cocoa price with its change over one month.
     with cols[0]:
         if "price" in k:
             change = k.get("change_1m_pct")
@@ -298,6 +328,7 @@ def _market_cards() -> None:
                     page=content.PRICE_PAGE, link=content.PRICE_LINK)
         else:
             _metric("crt-metric-price", content.MARKET_PRICE_LABEL, "–", content.MARKET_NO_DATA)
+    # 2.-3. Rain vs. normal per country, with a 12-month sparkline.
     one_year_ago = (pd.Timestamp.today() - pd.DateOffset(months=13)).date()
     for col, code in zip(cols[1:3], queries.COUNTRIES):
         label = content.MARKET_RAIN_LABEL.format(country=queries.COUNTRIES[code])
@@ -310,6 +341,7 @@ def _market_cards() -> None:
                         page=content.SUPPLY_PAGE, link=content.SUPPLY_LINK)
             else:
                 _metric(f"crt-metric-rain-{code}", label, "–", content.MARKET_NO_DATA)
+    # 4. El Niño index with season and phase.
     with cols[3]:
         if "roni" in k:
             _metric("crt-metric-enso", content.MARKET_ENSO_LABEL, f"{k['roni']:+.2f}".replace("-", "−"),
@@ -320,8 +352,10 @@ def _market_cards() -> None:
 
 
 # ---------- 6. Closing and sources ----------
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def render_close() -> None:
     """Closing statement with two next steps and the limits of the app (R1-S2)."""
+    # Closing statement, links to two pages and the limits of the app.
     with st.container(key="crt-close"):
         st.html(f'<h2 class="crt-close-title">{content.CLOSE_TITLE}</h2>'
                 f'<p class="crt-close-text">{escape(content.CLOSE_TEXT)}</p>')
@@ -335,14 +369,17 @@ def render_close() -> None:
         st.html(f'<p class="crt-fine">{escape(content.LIMITS)}</p>')
 
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 def render_sources() -> None:
     """All sources in APA 7 style, alphabetical (R1-S3), with the date of the last update."""
+    # Retrieval date of the sources = date of the last update (APA 7).
     last = queries.freshness()["last_update"]
     if last is None:
         retrieved = "—"
     else:
         local = last.astimezone(ZoneInfo(config.LOCAL_TZ))
         retrieved = f"{local:%B} {local.day}, {local.year}"  # APA 7: "November 24, 2026"
+    # All sources in one expander, with a link to the Data page.
     with st.container(key="crt-sources"), st.expander(content.SOURCES_TITLE):
         st.markdown("\n".join(f"- {s.format(retrieved=retrieved)}" for s in content.SOURCES))
         _page_link(content.DATA_PAGE, content.DATA_PAGE_LINK)
@@ -353,6 +390,7 @@ prices = queries.price()
 chf_per_usd = queries.fx_chf_per_usd()
 timing_example = hl.timing_cost(prices, chf_per_usd, 1, content.TIMING_EARLY, content.TIMING_LATE)
 
+# GenAI: generated (Claude) from team spec; team-reviewed; tested in test_app.py, test_e2e.py and in the browser
 render_hero()
 render_price_chart(prices, timing_example)
 render_timing(prices, chf_per_usd)
