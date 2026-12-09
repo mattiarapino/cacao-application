@@ -243,3 +243,9 @@ Anthropic), as allowed by the course rules. The use of AI is documented on three
 3. **Per step:** [`docs/ai_log.md`](docs/ai_log.md) lists every AI-assisted step with
    date, file, function, purpose and what the team checked.
 Requirements and design decisions came from the team, which reviewed every step.
+
+Reference (APA 7): Anthropic. (2026). *Claude* [Large language model]. https://claude.ai
+
+AI was not used as a source of facts (every figure has a primary source) and received no
+confidential data. Summary for the declaration of authorship:
+[`docs/declaration_of_aids.md`](docs/declaration_of_aids.md).

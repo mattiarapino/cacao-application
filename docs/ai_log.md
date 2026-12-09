@@ -2,6 +2,9 @@
 
 Every AI-assisted step: date, file, function, tool, purpose and what the team checked.
 
+Tool reference (APA 7): Anthropic. (2026). *Claude* [Large language model]. https://claude.ai
+Summary and method: [`declaration_of_aids.md`](declaration_of_aids.md).
+
 | Date | File | Function / part | Tool | Purpose | Checked by the team |
 |---|---|---|---|---|---|
 | 2026-11-17 | `.streamlit/config.toml` | theme | Claude (Anthropic) | Theme colours from the palette | Colours match the palette (test `test_theme_and_css_use_palette_only`) |
@@ -12,7 +15,7 @@ Every AI-assisted step: date, file, function, tool, purpose and what the team ch
 | 2026-11-17 | `cocoa_risk/content.py` | texts, `SOURCES` | Claude (Anthropic) | All Home texts; source links looked up | Texts match the plan; each link opened once (HTTP 200) |
 | 2026-11-17 | `views/home.py` | all `render_*` functions | Claude (Anthropic) | Home page with five sections and sources | Visual check wide and narrow (columns stack) |
 | 2026-11-17 | `tests/test_app.py` | all tests | Claude (Anthropic) | AppTest smoke tests | `pytest` green; a deliberately broken text makes a test fail |
-| 2026-11-17 | `README.md` | – | Claude (Anthropic) | Installation and start instructions | [to be checked on a second laptop] |
+| 2026-11-17 | `README.md` | – | Claude (Anthropic) | Installation and start instructions | Checked 2026-12-09: fresh install from `requirements.txt` on a second machine (Python 3.13), app and all tests run |
 | 2026-11-17 | `cocoa_risk/layout.py`, `assets/style.css` | `render_header`, `render_footer`, sticky rules | Claude (Anthropic) | Header fixed at the top, footer fixed at the bottom while scrolling | Checked in the browser at 1280 px and 420 px: header stays at top 0, footer ends at the window bottom |
 | 2026-11-17 | `app.py`, `assets/style.css` | page container `crt-page`, edge-to-edge rules | Claude (Anthropic) | Header at the very top, header and footer touch the sidebar | Checked in the browser at 1024 px and 420 px: header top 0, header/footer start at the sidebar edge, no horizontal overflow |
 | 2026-11-24 | `cocoa_risk/catalog.py` | `Series`, `SERIES`, `by_provider` | Claude (Anthropic) | Catalog of all 15 data series (source, unit, reason) | Series IDs checked live in the smoke test (step 0) |
