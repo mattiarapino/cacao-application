@@ -117,7 +117,7 @@ def timing_cost(prices: pd.DataFrame, chf_per_usd: pd.Series, tonnes: float,
     """Cost of the same quantity bought in an early and in a late month, in CHF.
 
     Monthly averages are used instead of single days, so the result does not hinge
-    on one lucky or unlucky trading day (decision Mattia, 24.11.2026). The CHF value
+    on one lucky or unlucky trading day (team decision, 24.11.2026). The CHF value
     uses the average exchange rate of the same month.
 
     Args:

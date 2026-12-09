@@ -13,7 +13,7 @@ CSS_FILE: Path = ASSETS_DIR / "style.css"
 APP_TITLE: str = "Cocoa Price Risk Tool"
 APP_SUBTITLE: str = "Market data for cocoa purchasing decisions"
 
-# Colour palette (Mattia, 24.11.2026, strict): only these colours, white is the main
+# Colour palette (team decision, 24.11.2026, strict): only these colours, white is the main
 # colour and the others are accents. The same values are used in assets/style.css,
 # .streamlit/config.toml and the Plotly charts; keep all of them in sync.
 PALETTE: dict[str, str] = {
@@ -36,7 +36,7 @@ CHART_COLORS: dict[str, str] = {
     "paper": PALETTE["white"],     # chart background
 }
 # Extra colours approved for the comparison lines on the Compare page only
-# (Mattia, 25.11.2026, option B). A test makes sure no other page uses them.
+# (team decision, 25.11.2026, option B). A test makes sure no other page uses them.
 COMPARE_COLORS: tuple[str, ...] = ("#2B6F9E", "#A04A6A", "#4F8A4A")
 # Line style per place, so a line is not told apart by its colour alone.
 COMPARE_DASHES: tuple[str, ...] = ("solid", "dash", "dot")

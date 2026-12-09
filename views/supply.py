@@ -324,7 +324,7 @@ def render_geography(s: dict) -> None:
         # Locations and the currently selected one (map and table share it).
         points = _points()
         selected = st.session_state.get(POINT_KEY)
-        cols = st.columns(3, gap="small")  # same grid as the 3 key figures above (Mattia 26.11.)
+        cols = st.columns(3, gap="small")  # same grid as the 3 key figures above (team decision 26.11.)
         # Box 1: Africa map with the zoom area.
         with cols[0], st.container(key="crt-box-supply-africa", height="stretch"):
             st.html(f'<p class="crt-settings__title">{escape(txt.AFRICA_TITLE)}</p>')

@@ -318,7 +318,7 @@ def main() -> None:
         ui.empty_state(txt.NO_MODEL)
         return
     # Sections in page order.
-    render_how(r)       # first: what the model is, before its answer (Mattia 26.11.)
+    render_how(r)       # first: what the model is, before its answer (team decision 26.11.)
     render_today(r, s)
     render_history(r, s)
     render_drivers(r)

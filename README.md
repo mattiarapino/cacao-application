@@ -59,21 +59,23 @@ across pages) and `references.py` (one APA 7 list for the whole app).
 
 ## Requirements
 
-- Python **3.15** from <https://www.python.org/downloads/> (macOS installer).
-  The system Python on the Mac (3.9.6) is too old; it can stay installed next to it.
+- Python **3.13 or newer** from <https://www.python.org/downloads/> (tested with 3.13 and 3.15).
+  The code uses f-string syntax from Python 3.12+, so older versions (e.g. the Mac system
+  Python 3.9.6) cannot run it; they can stay installed next to it.
 
 ## Installation
 
 Open a terminal in the folder `Cacao Application`:
 
 ```bash
-cd ~/Desktop/"CS Projekt"/"Cacao Application"
-python3.15 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements-dev.txt   # app + test tools
+cd "Cacao Application"                 # the unzipped project folder
+python3.15 -m venv .venv               # or python3.13 / python3.14
+source .venv/bin/activate              # Windows: .venv\Scripts\activate
+pip install -r requirements.txt        # app only (requirements-dev.txt adds the test tools)
 ```
 
-Always create the venv with `python3.15`, not with `python3`, which can still be 3.9.6.
+Create the venv with an explicit version (`python3.15`, `python3.13`, ...), not with plain
+`python3`, which on a Mac can still be 3.9.6.
 If Conda is active in your terminal (prompt starts with `(base)`), run `conda deactivate` first.
 The `.venv/` folder stays on each laptop and is not shared or put into the submission ZIP.
 

@@ -23,7 +23,7 @@ import requests
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 FIXTURES = BASE_DIR / "tests" / "fixtures"
-# GenAI: generated (Claude) from team spec; run and checked by the team on Mattia's Mac
+# GenAI: generated (Claude) from team spec; run and checked by the team on a team member's Mac
 FIXTURES.mkdir(parents=True, exist_ok=True)
 
 TIMEOUT = 30  # seconds per request
@@ -32,7 +32,7 @@ TODAY = date.today()
 results: list[dict] = []
 
 
-# GenAI: generated (Claude) from team spec; run and checked by the team on Mattia's Mac
+# GenAI: generated (Claude) from team spec; run and checked by the team on a team member's Mac
 def report(source: str, ok: bool, first=None, last=None, rows: int = 0, note: str = "") -> None:
     """Store and print the result of one source."""
     row = {"source": source, "ok": "yes" if ok else "NO", "first": str(first or ""),
@@ -42,7 +42,7 @@ def report(source: str, ok: bool, first=None, last=None, rows: int = 0, note: st
           f"rows={rows:<7} {note}", flush=True)
 
 
-# GenAI: generated (Claude) from team spec; run and checked by the team on Mattia's Mac
+# GenAI: generated (Claude) from team spec; run and checked by the team on a team member's Mac
 def get(url: str, **params) -> requests.Response:
     """GET with timeout and a clear error for HTTP status codes >= 400."""
     response = requests.get(url, params=params or None, timeout=TIMEOUT)
@@ -50,7 +50,7 @@ def get(url: str, **params) -> requests.Response:
     return response
 
 
-# GenAI: generated (Claude) from team spec; run and checked by the team on Mattia's Mac
+# GenAI: generated (Claude) from team spec; run and checked by the team on a team member's Mac
 def run(source: str, func) -> None:
     """Run one check; any exception becomes an error line instead of a crash."""
     try:
@@ -73,7 +73,7 @@ FRED_IDS = {
 }
 
 
-# GenAI: generated (Claude) from team spec; run and checked by the team on Mattia's Mac
+# GenAI: generated (Claude) from team spec; run and checked by the team on a team member's Mac
 def check_fred(series_id: str, label: str) -> None:
     """Download one FRED series as CSV, save the head as a test fixture, report its range."""
     # Download, keep the first 40 lines as a test fixture, then report the range.
@@ -88,7 +88,7 @@ def check_fred(series_id: str, label: str) -> None:
 
 
 # ---------- yfinance ----------
-# GenAI: generated (Claude) from team spec; run and checked by the team on Mattia's Mac
+# GenAI: generated (Claude) from team spec; run and checked by the team on a team member's Mac
 def check_yahoo(ticker: str, label: str) -> None:
     """Load the daily history of a ticker through yfinance and save the first rows as a fixture."""
     import yfinance as yf
@@ -112,7 +112,7 @@ POINTS = {  # name: (lat, lon)
 }
 
 
-# GenAI: generated (Claude) from team spec; run and checked by the team on Mattia's Mac
+# GenAI: generated (Claude) from team spec; run and checked by the team on a team member's Mac
 def check_open_meteo() -> None:
     """Ask Open-Meteo for the last 60 days at all weather points in one request."""
     # All six locations in one request for the last 60 days.
@@ -132,7 +132,7 @@ def check_open_meteo() -> None:
            f"{len(data)} points in one call; last {len(rain) - len(valid)} days still empty (delay)")
 
 
-# GenAI: generated (Claude) from team spec; run and checked by the team on Mattia's Mac
+# GenAI: generated (Claude) from team spec; run and checked by the team on a team member's Mac
 def check_open_meteo_history() -> None:
     """Long history for the 1991-2020 norm: one point, one block of 10 years."""
     data = get(METEO_URL, latitude=5.79, longitude=-6.61, start_date="1991-01-01",
@@ -142,7 +142,7 @@ def check_open_meteo_history() -> None:
            data["daily"]["time"][-1], len(rain), "10-year block works for the norm")
 
 
-# GenAI: generated (Claude) from team spec; run and checked by the team on Mattia's Mac
+# GenAI: generated (Claude) from team spec; run and checked by the team on a team member's Mac
 def check_soil_moisture() -> None:
     """Soil moisture: try daily first, then hourly."""
     # Try daily soil moisture first; if it is missing, fall back to hourly values.
@@ -164,7 +164,7 @@ def check_soil_moisture() -> None:
 
 
 # ---------- NOAA RONI ----------
-# GenAI: generated (Claude) from team spec; run and checked by the team on Mattia's Mac
+# GenAI: generated (Claude) from team spec; run and checked by the team on a team member's Mac
 def check_roni() -> None:
     """Read NOAA's RONI text file and keep its first and last lines as a fixture."""
     text = get("https://www.cpc.ncep.noaa.gov/data/indices/RONI.ascii.txt").text
@@ -176,7 +176,7 @@ def check_roni() -> None:
 
 
 # ---------- CFTC (round 2) ----------
-# GenAI: generated (Claude) from team spec; run and checked by the team on Mattia's Mac
+# GenAI: generated (Claude) from team spec; run and checked by the team on a team member's Mac
 def check_cftc() -> None:
     """Query the CFTC Socrata API for the cocoa contract (code 073732)."""
     # Cocoa contract 073732, newest reports first.
@@ -192,7 +192,7 @@ def check_cftc() -> None:
 
 
 # ---------- NY Fed GSCPI (round 2) ----------
-# GenAI: generated (Claude) from team spec; run and checked by the team on Mattia's Mac
+# GenAI: generated (Claude) from team spec; run and checked by the team on a team member's Mac
 def check_gscpi() -> None:
     """Download the GSCPI Excel file of the NY Fed and list its sheets."""
     # Excel file of the index; stored as a fixture and read with calamine.

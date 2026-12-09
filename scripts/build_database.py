@@ -13,13 +13,13 @@ import sys
 from pathlib import Path
 
 # Make the project folder importable when the script is started from anywhere.
-# GenAI: generated (Claude) from team spec; run and checked by the team on Mattia's Mac
+# GenAI: generated (Claude) from team spec; run and checked by the team on a team member's Mac
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from cocoa_risk import config, update  # noqa: E402
 
 
-# GenAI: generated (Claude) from team spec; run and checked by the team on Mattia's Mac
+# GenAI: generated (Claude) from team spec; run and checked by the team on a team member's Mac
 def show(done: int, total: int, result: update.UpdateResult) -> None:
     """Print one line per finished source."""
     mark = {"ok": "OK ", "offline": "OFF", "error": "ERR"}[result.status]

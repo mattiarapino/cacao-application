@@ -1,6 +1,6 @@
 """All fixed texts of the Overview page (views/home.py), following mockup V37.
 
-Content rule (Mattia, 24.11.2026): numbers that come from the data (prices, rain,
+Content rule (team decision, 24.11.2026): numbers that come from the data (prices, rain,
 El Niño, exchange rates) are NOT written here; the page computes them live. Fixed
 statements carry their year and source, so they stay true later. Sources are cited
 in APA 7 style: (Author, Year) in the text, full entries in SOURCES.

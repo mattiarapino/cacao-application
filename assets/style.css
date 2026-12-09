@@ -1,7 +1,7 @@
 /*
  * Styles for the whole app: frame (header, sidebar, footer), shared building blocks
  * (settings bar, key figures, sections, tables) and the page-specific parts.
- * Design rules (Mattia, 24.11.2026): white is the main colour, palette colours only
+ * Design rules (team decision, 24.11.2026): white is the main colour, palette colours only
  * as accents, sharp corners, plain business look.
  *
  * Own classes start with "crt-". The "st-key-crt-..." classes are created by
@@ -49,7 +49,7 @@
 
 .st-key-crt-page {
     padding: 2rem 2.5rem 3.5rem 2.5rem;
-    /* No max-width: the page uses the whole screen width (Mattia, 25.11.2026).
+    /* No max-width: the page uses the whole screen width (team decision, 25.11.2026).
        Running text keeps a readable line length through max-width in ch. */
 }
 
@@ -434,7 +434,7 @@ body:has([data-testid="stSidebar"][data-collapsed="true"]) .crt-header__bar {
 /* ---------- Problem and solution ----------
  * One shared grid with two columns and five rows (head, three points, sources).
  * Both columns share the row heights, so the thin lines between the points sit
- * at the same height on the left and on the right (Mattia, 25.11.2026).
+ * at the same height on the left and on the right (team decision, 25.11.2026).
  * Each cell carries the background of its column.
  */
 .crt-ps {
@@ -550,7 +550,7 @@ body:has([data-testid="stSidebar"][data-collapsed="true"]) .crt-header__bar {
     opacity: 0.8;
 }
 
-/* Page link on its own line under the text, as a small label (Mattia 26.11.). */
+/* Page link on its own line under the text, as a small label (team decision 26.11.). */
 .crt-ps__r a {
     display: block;
     width: fit-content;
@@ -818,7 +818,7 @@ body:has([data-testid="stSidebar"][data-collapsed="true"]) .crt-header__bar {
 }
 
 /* Settings bar: Areia surface, Bege border. On laptops and bigger it stays right
- * under the header while the page scrolls (Mattia, 26.11.2026, replaces decision E6);
+ * under the header while the page scrolls (team decision, 26.11.2026, replaces decision E6);
  * the margin sits on the sticky wrapper, so no gap opens above the stuck bar. */
 :has(> [class*="st-key-crt-setbar-"]) {
     position: sticky;
@@ -1627,7 +1627,7 @@ body:has([data-testid="stSidebar"][data-collapsed="true"]) .crt-header__bar {
 }
 
 /* Home "The market today": link to the page at the bottom of each card, same label
-   style as the links under "Our solution" (Mattia 26.11.). */
+   style as the links under "Our solution" (team decision 26.11.). */
 .st-key-crt-market [class*="st-key-crt-metric-"] > [data-testid="stElementContainer"]:last-child:not(:first-child) {
     margin-top: auto;
 }
@@ -1652,7 +1652,7 @@ body:has([data-testid="stSidebar"][data-collapsed="true"]) .crt-header__bar {
 }
 
 /* Compare: CSV download in the settings bar, with a label and the same height as
-   the segmented controls next to it (Mattia 26.11.). */
+   the segmented controls next to it (team decision 26.11.). */
 .crt-setlabel {
     margin: 0 0 0.25rem;
     font-size: 0.875rem;
@@ -1673,7 +1673,7 @@ body:has([data-testid="stSidebar"][data-collapsed="true"]) .crt-header__bar {
     color: var(--crt-vinho);
 }
 
-/* Home closing box: clear hover state, so both links read as buttons (Mattia 26.11.). */
+/* Home closing box: clear hover state, so both links read as buttons (team decision 26.11.). */
 .st-key-crt-close [data-testid="stPageLink"] a {
     cursor: pointer;
     transition: background-color 0.15s ease, border-color 0.15s ease;
@@ -1707,7 +1707,7 @@ body:has([data-testid="stSidebar"][data-collapsed="true"]) .crt-header__bar {
 }
 
 /* Number fields in a settings bar: same height and look as the segmented controls
-   next to them (Mattia 26.11.). */
+   next to them (team decision 26.11.). */
 [class*="st-key-crt-setrow-"] [data-testid="stNumberInputContainer"] {
     height: 2rem;
     min-height: 0;

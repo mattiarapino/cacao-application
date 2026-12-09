@@ -133,7 +133,7 @@ def test_sources_are_apa_with_retrieval_date() -> None:
 
 # GenAI: generated (Claude) from team acceptance criteria; run and checked by the team
 def test_theme_and_css_use_palette_only() -> None:
-    """Theme colours and CSS colours are all taken from config.PALETTE (Mattia's strict palette)."""
+    """Theme colours and CSS colours are all taken from config.PALETTE (the team's strict palette)."""
     palette = {v.upper() for v in config.PALETTE.values()}
     theme = tomllib.loads((config.BASE_DIR / ".streamlit" / "config.toml").read_text())["theme"]
     for key in ("primaryColor", "backgroundColor", "secondaryBackgroundColor", "textColor"):
